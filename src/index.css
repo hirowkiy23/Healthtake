@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #2e7d32;
+  --color-brand-primary-hover: #256628;
+  --color-brand-accent: #1b4332;
+  --color-brand-cream: #f6f4ee;
+  --color-brand-surface: #fafaf8;
+  --color-brand-ink: #1f2933;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
