@@ -1,5 +1,7 @@
 export type UserRole = 'customer' | 'restaurant_partner' | 'driver';
 
+export type FulfillmentMode = 'delivery' | 'pickup';
+
 export type FoodCategory =
   | 'Healthy Indonesian'
   | 'Balanced Warteg'
@@ -48,8 +50,11 @@ export interface MenuItem {
   description: string;
   category: FoodCategory;
   priceIdr: number;
+  originalPriceIdr?: number;
+  discountPercent?: number;
   imageUrl?: string;
   nutrition?: NutritionInfo;
+  tags?: string[];
   isAvailable: boolean;
 }
 
@@ -58,39 +63,77 @@ export interface Restaurant {
   name: string;
   description: string;
   category: FoodCategory;
+  coverImageUrl: string;
+  promoTag?: string;
   distanceFromUmnKm: number;
   estimatedDeliveryMinutes: number;
   minimumOrderIdr: number;
+  deliveryFeeIdr: number;
   rating: number;
+  reviewCount: number;
   address: string;
   isOpen: boolean;
+  featured?: boolean;
+  supportsMealBuilder?: boolean;
   isSample: true;
+}
+
+export type BuilderSlot = 'base' | 'protein' | 'veggie' | 'side' | 'sambal';
+
+export interface MealBuilderOption {
+  id: string;
+  slot: BuilderSlot;
+  name: string;
+  subtitle: string;
+  priceIdr: number;
+  imageUrl: string;
+  nutrition: NutritionInfo;
+  badge?: string;
+}
+
+export interface MealPreset {
+  id: string;
+  name: string;
+  tagline: string;
+  optionIds: string[];
 }
 
 export interface CartItem {
   menuItem: MenuItem;
   quantity: number;
+  notes?: string;
 }
+
+export type PaymentMethod = 'QRIS' | 'Cash on Delivery' | 'E-Wallet';
 
 export interface Order {
   id: string;
   customerName: string;
   restaurantId: string;
   restaurantName: string;
+  pickupAddress: string;
   driverName?: string;
+  driverVehicle?: string;
+  driverPlate?: string;
+  fulfillmentMode: FulfillmentMode;
   status: OrderStatus;
   deliveryAddress: string;
   notes?: string;
-  paymentMethod: 'QRIS' | 'Cash on Delivery' | 'E-Wallet';
+  paymentMethod: PaymentMethod;
   items: Array<{
+    menuItemId?: string;
     name: string;
     quantity: number;
     unitPriceIdr: number;
+    notes?: string;
   }>;
   subtotalIdr: number;
   deliveryFeeIdr: number;
+  discountIdr: number;
+  promoCode?: string;
   totalIdr: number;
   createdAt: string;
+  reviewed?: boolean;
 }
 
 export interface DriverProfile {
@@ -111,4 +154,21 @@ export interface Review {
   rating: 1 | 2 | 3 | 4 | 5;
   comment: string;
   createdAt: string;
+}
+
+export interface SavedAddress {
+  id: string;
+  label: string;
+  address: string;
+  distanceKm: number;
+  isDefault?: boolean;
+}
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  restaurantId?: string;
 }

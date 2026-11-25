@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-primary: #2e7d32;
-  --color-brand-primary-hover: #256628;
+  --color-brand-splash: #57c572;
+  --color-brand-primary: #458a52;
+  --color-brand-primary-hover: #377243;
   --color-brand-accent: #1b4332;
   --color-brand-cream: #f6f4ee;
   --color-brand-surface: #fafaf8;
-  --color-brand-ink: #1f2933;
+  --color-brand-subtle: #f3f3f3;
+  --color-brand-ink: #141414;
+  --color-brand-dot: #d94e34;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal pill/dish rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
