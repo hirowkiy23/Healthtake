@@ -1,5 +1,21 @@
 export type UserRole = 'customer' | 'restaurant_partner' | 'driver';
 
+export interface SeasonalPromo {
+  id: string;
+  title: string;
+  description: string;
+  code: string;
+  season: string;
+  kind: 'fixed' | 'percent' | 'free_delivery';
+  discountIdr?: number;
+  discountPercent?: number;
+  minSubtotalIdr: number;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export type FulfillmentMode = 'delivery' | 'pickup';
 
 export type FoodCategory =

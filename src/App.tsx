@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { AppProvider } from '@/context/AppContext';
 import { AccountPage } from '@/pages/AccountPage';
+import { AdminPromotionsPage } from '@/pages/AdminPromotionsPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { BrowsePage } from '@/pages/BrowsePage';
 import { BuildMealPage } from '@/pages/BuildMealPage';
@@ -43,6 +44,7 @@ export default function App() {
                   element={<Navigate to="/partner" replace />}
                 />
                 <Route path="/driver" element={<DriverDashboardPage />} />
+                <Route path="/admin" element={<AdminPromotionsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>

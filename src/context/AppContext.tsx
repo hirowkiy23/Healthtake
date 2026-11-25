@@ -31,11 +31,13 @@ import type {
   Restaurant,
   Review,
   SavedAddress,
+  SeasonalPromo,
   UserAccount,
   UserRole,
 } from '@/types/domain';
 import { ORDER_STATUS_FLOW } from '@/types/domain';
 import { computeDeliveryFee } from '@/utils/format';
+import { isPromoAvailable } from '@/utils/promotions';
 
 const STORAGE_KEY = 'healthtake_mvp_v4';
 
@@ -84,6 +86,7 @@ interface PersistedState {
   cart: CartItem[];
   cartRestaurantId: string | null;
   appliedPromoCode: string | null;
+  seasonalPromos: SeasonalPromo[];
   orders: Order[];
   reviews: Review[];
   driver: DriverProfile;
@@ -104,6 +107,7 @@ function getInitialPersistedState(): PersistedState {
     cart: [],
     cartRestaurantId: null,
     appliedPromoCode: null,
+    seasonalPromos: [],
     orders: [...SAMPLE_ORDERS],
     reviews: [...SAMPLE_REVIEWS],
     driver: { ...SAMPLE_DRIVER },
@@ -172,6 +176,7 @@ interface AppContextValue {
   cartDiscountIdr: number;
   cartTotalIdr: number;
   appliedPromoCode: string | null;
+  seasonalPromos: SeasonalPromo[];
   orders: Order[];
   reviews: Review[];
   driver: DriverProfile;
@@ -209,6 +214,11 @@ interface AppContextValue {
   removeFromCart: (menuItemId: string) => void;
   clearCart: () => void;
   applyPromoCode: (code: string | null) => { ok: boolean; message: string };
+
+  // Seasonal promotions (demo admin)
+  saveSeasonalPromo: (promo: SeasonalPromo) => { ok: boolean; message: string };
+  deleteSeasonalPromo: (id: string) => void;
+  toggleSeasonalPromo: (id: string) => void;
 
   // Orders
   placeOrder: (input: PlaceOrderInput) => Order | null;
@@ -330,17 +340,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!state.appliedPromoCode || state.cart.length === 0) {
       return { discountIdr: 0, freeDelivery: false };
     }
-    const offer = PROMO_OFFERS.find(
+    const staticOffer = PROMO_OFFERS.find(
       (p) => p.code.toUpperCase() === state.appliedPromoCode?.toUpperCase()
     );
+    if (staticOffer) {
+      if (cartSubtotalIdr < staticOffer.minSubtotalIdr) return { discountIdr: 0, freeDelivery: false };
+      return { discountIdr: staticOffer.discountIdr, freeDelivery: Boolean(staticOffer.freeDelivery) };
+    }
+    const offer = state.seasonalPromos.find(p => p.code === state.appliedPromoCode && isPromoAvailable(p));
     if (!offer || cartSubtotalIdr < offer.minSubtotalIdr) {
       return { discountIdr: 0, freeDelivery: false };
     }
     return {
-      discountIdr: offer.discountIdr,
-      freeDelivery: Boolean(offer.freeDelivery),
+      discountIdr: offer.kind === 'percent'
+        ? Math.round(cartSubtotalIdr * (offer.discountPercent ?? 0) / 100)
+        : offer.kind === 'fixed' ? offer.discountIdr ?? 0 : 0,
+      freeDelivery: offer.kind === 'free_delivery',
     };
-  }, [state.appliedPromoCode, state.cart.length, cartSubtotalIdr]);
+  }, [state.appliedPromoCode, state.cart.length, state.seasonalPromos, cartSubtotalIdr]);
 
   const cartDeliveryFeeIdr = promoEvaluation.freeDelivery ? 0 : rawDeliveryFeeIdr;
   const cartDiscountIdr = Math.min(promoEvaluation.discountIdr, cartSubtotalIdr);
@@ -591,22 +608,59 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return { ok: true, message: 'Promo removed' };
       }
       const normalized = code.trim().toUpperCase();
-      const offer = PROMO_OFFERS.find((p) => p.code === normalized);
-      if (!offer) {
-        return { ok: false, message: 'Promo code not found. Try UMNSEHAT or HEALTHYFREE.' };
+      const staticOffer = PROMO_OFFERS.find((p) => p.code === normalized);
+      const seasonalOffer = state.seasonalPromos.find(p => p.code === normalized);
+      if (!staticOffer && !seasonalOffer) {
+        return { ok: false, message: 'Promo code not found. Check the code and try again.' };
       }
-      if (cartSubtotalIdr > 0 && cartSubtotalIdr < offer.minSubtotalIdr) {
+      if (seasonalOffer && !isPromoAvailable(seasonalOffer)) {
+        return { ok: false, message: 'This promotion is not currently available.' };
+      }
+      const minSubtotalIdr = staticOffer?.minSubtotalIdr ?? seasonalOffer?.minSubtotalIdr ?? 0;
+      if (cartSubtotalIdr > 0 && cartSubtotalIdr < minSubtotalIdr) {
         return {
           ok: false,
-          message: `${offer.code} requires min. subtotal Rp ${offer.minSubtotalIdr.toLocaleString('id-ID')}.`,
+          message: `${normalized} requires min. subtotal Rp ${minSubtotalIdr.toLocaleString('id-ID')}.`,
         };
       }
-      setState((prev) => ({ ...prev, appliedPromoCode: offer.code }));
-      showToast(`Promo ${offer.code} applied!`);
-      return { ok: true, message: `${offer.code} applied: ${offer.title}` };
+      setState((prev) => ({ ...prev, appliedPromoCode: normalized }));
+      showToast(`Promo ${normalized} applied!`);
+      return { ok: true, message: `${normalized} applied to your order.` };
     },
-    [cartSubtotalIdr, showToast]
+    [cartSubtotalIdr, showToast, state.seasonalPromos]
   );
+
+  const saveSeasonalPromo = useCallback((promo: SeasonalPromo): { ok: boolean; message: string } => {
+    const title = promo.title.trim();
+    const code = promo.code.trim().toUpperCase();
+    if (!title || !/^[A-Z0-9_-]{3,20}$/.test(code)) return { ok: false, message: 'Add a title and a 3–20 character code using letters, numbers, _ or -.' };
+    if (!promo.startsAt || !promo.endsAt || promo.endsAt < promo.startsAt) return { ok: false, message: 'End date must be on or after the start date.' };
+    if (promo.kind === 'fixed' && (!promo.discountIdr || promo.discountIdr < 1000)) return { ok: false, message: 'Fixed discounts must be at least Rp 1.000.' };
+    if (promo.kind === 'percent' && (!promo.discountPercent || promo.discountPercent < 1 || promo.discountPercent > 100)) return { ok: false, message: 'Percentage discounts must be between 1% and 100%.' };
+    const duplicate = state.seasonalPromos.some(p => p.code === code && p.id !== promo.id) || PROMO_OFFERS.some(p => p.code === code);
+    if (duplicate) return { ok: false, message: 'That promo code is already in use.' };
+    const next = { ...promo, title, code, description: promo.description.trim(), season: promo.season.trim() };
+    setState(prev => ({
+      ...prev,
+      seasonalPromos: prev.seasonalPromos.some(p => p.id === next.id)
+        ? prev.seasonalPromos.map(p => p.id === next.id ? next : p)
+        : [next, ...prev.seasonalPromos],
+    }));
+    showToast(`${title} saved`);
+    return { ok: true, message: 'Promotion saved successfully.' };
+  }, [showToast, state.seasonalPromos]);
+
+  const deleteSeasonalPromo = useCallback((id: string) => {
+    setState(prev => {
+      const code = prev.seasonalPromos.find(p => p.id === id)?.code;
+      return { ...prev, seasonalPromos: prev.seasonalPromos.filter(p => p.id !== id), appliedPromoCode: prev.appliedPromoCode === code ? null : prev.appliedPromoCode };
+    });
+    showToast('Promotion deleted');
+  }, [showToast]);
+
+  const toggleSeasonalPromo = useCallback((id: string) => {
+    setState(prev => ({ ...prev, seasonalPromos: prev.seasonalPromos.map(p => p.id === id ? { ...p, isActive: !p.isActive } : p) }));
+  }, []);
 
   const placeOrder = useCallback(
     (input: PlaceOrderInput): Order | null => {
@@ -918,6 +972,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cartDiscountIdr,
     cartTotalIdr,
     appliedPromoCode: state.appliedPromoCode,
+    seasonalPromos: state.seasonalPromos,
     orders: state.orders,
     reviews: state.reviews,
     driver: state.driver,
@@ -942,6 +997,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeFromCart,
     clearCart,
     applyPromoCode,
+    saveSeasonalPromo,
+    deleteSeasonalPromo,
+    toggleSeasonalPromo,
     placeOrder,
     updateOrderStatus,
     advanceOrderStep,
