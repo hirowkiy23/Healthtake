@@ -41,7 +41,7 @@ export function AccountPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {/* User Profile Header */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-brand-ink/10 bg-white p-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-brand-subtle p-6">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary text-xl font-extrabold text-white">
             {getInitials(user?.name ?? 'UMN Student')}
@@ -63,7 +63,7 @@ export function AccountPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/splash"
-            className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-bold text-brand-ink hover:bg-neutral-200"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-semibold text-brand-ink hover:bg-neutral-200"
           >
             <Sparkles className="h-3.5 w-3.5 text-brand-primary" />
             Replay Splash &amp; Intro
@@ -74,7 +74,7 @@ export function AccountPage() {
               logout();
               navigate('/auth');
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-bold text-brand-ink hover:bg-neutral-200"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-semibold text-brand-ink hover:bg-neutral-200"
           >
             <LogOut className="h-3.5 w-3.5" />
             Switch / Sign Out
@@ -90,14 +90,14 @@ export function AccountPage() {
             switchDemoRole('restaurant_partner');
             navigate('/partner');
           }}
-          className="flex items-center justify-between rounded-2xl border border-brand-ink/10 bg-white p-5 text-left transition hover:border-brand-primary hover:shadow-xs"
+          className="flex items-center justify-between rounded-2xl bg-brand-subtle p-5 text-left transition hover:border-brand-primary hover:shadow-xs"
         >
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-cream text-brand-primary">
               <Store className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-brand-ink">
+              <h2 className="text-sm font-semibold text-brand-ink">
                 Restaurant Partner Dashboard
               </h2>
               <p className="text-xs text-neutral-500">
@@ -105,7 +105,7 @@ export function AccountPage() {
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-brand-primary">Open →</span>
+          <span className="text-xs font-semibold text-brand-primary">Open →</span>
         </button>
 
         <button
@@ -114,14 +114,14 @@ export function AccountPage() {
             switchDemoRole('driver');
             navigate('/driver');
           }}
-          className="flex items-center justify-between rounded-2xl border border-brand-ink/10 bg-white p-5 text-left transition hover:border-brand-primary hover:shadow-xs"
+          className="flex items-center justify-between rounded-2xl bg-brand-subtle p-5 text-left transition hover:border-brand-primary hover:shadow-xs"
         >
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-cream text-brand-primary">
               <Bike className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-brand-ink">
+              <h2 className="text-sm font-semibold text-brand-ink">
                 Driver Dashboard
               </h2>
               <p className="text-xs text-neutral-500">
@@ -129,15 +129,15 @@ export function AccountPage() {
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-brand-primary">Open →</span>
+          <span className="text-xs font-semibold text-brand-primary">Open →</span>
         </button>
       </section>
 
       {/* Saved UMN Addresses */}
-      <section className="rounded-3xl border border-brand-ink/10 bg-white p-5 sm:p-6">
+      <section className="rounded-2xl bg-brand-subtle p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-brand-ink">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Saved UMN-Area Addresses
             </h2>
             <p className="text-xs text-neutral-500">
@@ -147,7 +147,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setAddressModalOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3.5 py-1.5 text-xs font-semibold text-white"
           >
             <Plus className="h-3.5 w-3.5" />
             Add
@@ -173,7 +173,7 @@ export function AccountPage() {
                 >
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" />
                   <div>
-                    <p className="text-xs font-bold text-brand-ink">
+                    <p className="text-xs font-semibold text-brand-ink">
                       {addr.label} {active && '· Active'}
                     </p>
                     <p className="mt-0.5 text-[11px] text-neutral-500">
@@ -199,8 +199,8 @@ export function AccountPage() {
 
       {/* Favorites & Order History summary */}
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-3xl border border-brand-ink/10 bg-white p-5">
-          <h2 className="flex items-center gap-2 text-base font-bold text-brand-ink">
+        <section className="rounded-2xl bg-brand-subtle p-5">
+          <h2 className="flex items-center gap-2 text-base font-semibold tracking-[-.015em] text-brand-ink">
             <Heart className="h-4 w-4 text-rose-500" />
             Saved Healthy Kitchens ({favoriteRestaurants.length})
           </h2>
@@ -222,7 +222,7 @@ export function AccountPage() {
                     className="h-11 w-11 rounded-lg object-cover"
                   />
                   <div>
-                    <p className="text-xs font-bold text-brand-ink">{r.name}</p>
+                    <p className="text-xs font-semibold text-brand-ink">{r.name}</p>
                     <p className="text-[11px] text-neutral-500">
                       {r.category} · {r.distanceFromUmnKm} km
                     </p>
@@ -233,9 +233,9 @@ export function AccountPage() {
           )}
         </section>
 
-        <section className="flex flex-col justify-between rounded-3xl border border-brand-ink/10 bg-white p-5">
+        <section className="flex flex-col justify-between rounded-2xl bg-brand-subtle p-5">
           <div>
-            <h2 className="text-base font-bold text-brand-ink">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Order History &amp; Demo Controls
             </h2>
             <p className="mt-1 text-xs text-neutral-500">
@@ -245,14 +245,14 @@ export function AccountPage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               to="/orders"
-              className="rounded-full bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+              className="rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white"
             >
               View All Orders
             </Link>
             <button
               type="button"
               onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-bold text-brand-ink hover:bg-neutral-200"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-4 py-2 text-xs font-semibold text-brand-ink hover:bg-neutral-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Sample Data

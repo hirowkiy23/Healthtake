@@ -107,7 +107,7 @@ export function BrowsePage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-ink">
+          <h1 className="page-title">
             Browse Healthy Kitchens
           </h1>
           <p className="text-xs text-neutral-500">
@@ -138,7 +138,7 @@ export function BrowsePage() {
         <button
           type="button"
           onClick={() => setSelectedCategory('All')}
-          className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+          className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
             selectedCategory === 'All'
               ? 'bg-brand-primary text-white'
               : 'bg-brand-subtle text-brand-ink hover:bg-neutral-200'
@@ -151,7 +151,7 @@ export function BrowsePage() {
             key={category}
             type="button"
             onClick={() => setSelectedCategory(category)}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
               selectedCategory === category
                 ? 'bg-brand-primary text-white'
                 : 'bg-brand-subtle text-brand-ink hover:bg-neutral-200'
@@ -198,7 +198,7 @@ export function BrowsePage() {
             <button
               type="button"
               onClick={() => setActiveFilters([])}
-              className="px-2 py-1 text-xs font-bold text-brand-primary hover:underline"
+              className="px-2 py-1 text-xs font-semibold text-brand-primary hover:underline"
             >
               Clear
             </button>
@@ -208,8 +208,8 @@ export function BrowsePage() {
 
       {/* Restaurant cards */}
       {visibleRestaurants.length === 0 ? (
-        <div className="rounded-3xl border border-brand-ink/10 bg-white p-10 text-center">
-          <p className="text-base font-bold text-brand-ink">
+        <div className="rounded-2xl bg-brand-subtle p-10 text-center">
+          <p className="text-base font-semibold tracking-[-.015em] text-brand-ink">
             No matching healthy kitchens found
           </p>
           <p className="mt-1 text-xs text-neutral-500">
@@ -222,7 +222,7 @@ export function BrowsePage() {
               setSelectedCategory('All');
               setActiveFilters(['nearest']);
             }}
-            className="mt-4 rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white"
+            className="mt-4 rounded-full bg-brand-primary px-5 py-2 text-xs font-semibold text-white"
           >
             Reset Filters
           </button>
@@ -234,7 +234,7 @@ export function BrowsePage() {
             return (
               <article
                 key={restaurant.id}
-                className="overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-2xs transition hover:shadow-md"
+                className="overflow-hidden rounded-2xl bg-brand-subtle transition hover:shadow-sm"
               >
                 <div className="relative h-44 bg-brand-cream">
                   <Link to={`/restaurants/${restaurant.id}`} className="block h-full w-full">
@@ -245,7 +245,7 @@ export function BrowsePage() {
                     />
                   </Link>
                   {restaurant.promoTag && (
-                    <span className="absolute top-3 left-3 rounded-full bg-brand-primary px-3 py-1 text-xs font-bold text-white">
+                    <span className="absolute top-3 left-3 rounded-full bg-brand-primary px-3 py-1 text-xs font-semibold text-white">
                       {restaurant.promoTag}
                     </span>
                   )}
@@ -264,15 +264,15 @@ export function BrowsePage() {
                 <Link to={`/restaurants/${restaurant.id}`} className="block p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-base font-bold text-brand-ink">
+                      <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
                         {restaurant.name}
                       </h2>
                       <p className="text-xs font-medium text-brand-primary">
                         {restaurant.category}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle px-2 py-0.5 text-xs font-bold">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle px-2 py-0.5 text-xs font-semibold">
+                      <Star className="h-3 w-3 fill-black text-black" />
                       {restaurant.rating.toFixed(1)}
                     </span>
                   </div>

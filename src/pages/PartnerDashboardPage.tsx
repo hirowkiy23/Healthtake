@@ -153,14 +153,14 @@ export function PartnerDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="rounded-3xl border border-brand-ink/10 bg-brand-cream p-5 sm:p-6">
+      <section className="rounded-2xl bg-brand-subtle p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-primary text-white">
               <Store className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-primary">
+              <p className="text-xs font-medium text-brand-primary">
                 Restaurant Partner Dashboard
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -168,7 +168,7 @@ export function PartnerDashboardPage() {
                   aria-label="Select partner kitchen"
                   value={currentRestaurant.id}
                   onChange={(e) => handleKitchenChange(e.target.value)}
-                  className="rounded-xl bg-white px-3 py-1.5 text-base font-bold text-brand-ink ring-1 ring-brand-ink/10 focus:outline-none"
+                  className="rounded-xl bg-white px-3 py-1.5 text-base font-semibold tracking-[-.015em] text-brand-ink ring-1 ring-brand-ink/10 focus:outline-none"
                 >
                   {restaurants.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -176,7 +176,7 @@ export function PartnerDashboardPage() {
                     </option>
                   ))}
                 </select>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-accent">
                   <ShieldCheck className="h-3.5 w-3.5 text-brand-primary" />
                   Healthy Verified
                 </span>
@@ -191,7 +191,7 @@ export function PartnerDashboardPage() {
                 isOpen: !currentRestaurant.isOpen,
               })
             }
-            className={`rounded-full px-5 py-2.5 text-xs font-bold transition ${
+            className={`rounded-xl px-5 py-2.5 text-xs font-semibold transition ${
               currentRestaurant.isOpen
                 ? 'bg-brand-primary text-white hover:bg-brand-primary-hover'
                 : 'bg-neutral-300 text-brand-ink'
@@ -219,7 +219,7 @@ export function PartnerDashboardPage() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
               tab === t.id
                 ? 'bg-brand-ink text-white'
                 : 'bg-white text-neutral-600 ring-1 ring-brand-ink/10 hover:bg-brand-subtle'
@@ -233,25 +233,25 @@ export function PartnerDashboardPage() {
       {/* KPIs */}
       {(tab === 'overview' || tab === 'profile') && (
         <div className="grid gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-brand-ink/10 bg-white p-4">
+          <div className="rounded-2xl bg-brand-subtle p-4">
             <p className="text-xs text-neutral-500">Completed Sales</p>
-            <p className="mt-1 text-xl font-extrabold text-brand-primary">
+            <p className="mt-1 text-2xl font-semibold tracking-[-.03em]">
               {formatIdr(totalSalesIdr)}
             </p>
           </div>
-          <div className="rounded-2xl border border-brand-ink/10 bg-white p-4">
+          <div className="rounded-2xl bg-brand-subtle p-4">
             <p className="text-xs text-neutral-500">Incoming Orders</p>
             <p className="mt-1 text-xl font-extrabold text-brand-ink">
               {incomingOrders.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-brand-ink/10 bg-white p-4">
+          <div className="rounded-2xl bg-brand-subtle p-4">
             <p className="text-xs text-neutral-500">Active Kitchen Queue</p>
             <p className="mt-1 text-xl font-extrabold text-brand-ink">
               {activeOrders.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-brand-ink/10 bg-white p-4">
+          <div className="rounded-2xl bg-brand-subtle p-4">
             <p className="text-xs text-neutral-500">Customer Rating</p>
             <p className="mt-1 text-xl font-extrabold text-brand-ink">
               ★ {currentRestaurant.rating.toFixed(1)}
@@ -263,8 +263,8 @@ export function PartnerDashboardPage() {
       {/* Orders View */}
       {(tab === 'orders' || tab === 'overview') && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-            <h2 className="text-base font-bold text-brand-ink">
+          <section className="rounded-2xl bg-brand-subtle p-5">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Incoming Orders ({incomingOrders.length})
             </h2>
             {incomingOrders.length === 0 ? (
@@ -279,10 +279,10 @@ export function PartnerDashboardPage() {
                     className="rounded-2xl border border-brand-primary/30 bg-brand-cream/40 p-4"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold text-brand-ink">
+                      <span className="text-sm font-semibold text-brand-ink">
                         #{order.id} · {order.customerName}
                       </span>
-                      <span className="text-xs font-bold text-brand-primary">
+                      <span className="text-xs font-semibold text-brand-primary">
                         {formatIdr(order.subtotalIdr)}
                       </span>
                     </div>
@@ -305,7 +305,7 @@ export function PartnerDashboardPage() {
                           updateOrderStatus(order.id, 'accepted');
                           showToast(`Accepted #${order.id}`);
                         }}
-                        className="flex-1 rounded-full bg-brand-primary py-2 text-xs font-bold text-white hover:bg-brand-primary-hover"
+                        className="flex-1 rounded-full bg-brand-primary py-2 text-xs font-semibold text-white hover:bg-brand-primary-hover"
                       >
                         Accept Order
                       </button>
@@ -315,7 +315,7 @@ export function PartnerDashboardPage() {
                           updateOrderStatus(order.id, 'cancelled');
                           showToast(`Rejected #${order.id}`);
                         }}
-                        className="rounded-full bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                        className="rounded-full bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                       >
                         Reject
                       </button>
@@ -326,8 +326,8 @@ export function PartnerDashboardPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-            <h2 className="text-base font-bold text-brand-ink">
+          <section className="rounded-2xl bg-brand-subtle p-5">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Active Kitchen Queue ({activeOrders.length})
             </h2>
             {activeOrders.length === 0 ? (
@@ -342,7 +342,7 @@ export function PartnerDashboardPage() {
                     className="rounded-2xl border border-brand-ink/10 bg-brand-surface p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-brand-ink">
+                      <span className="text-sm font-semibold text-brand-ink">
                         #{order.id} · {order.customerName}
                       </span>
                       <span className="rounded-full bg-brand-cream px-2.5 py-0.5 text-[11px] font-bold text-brand-accent">
@@ -361,7 +361,7 @@ export function PartnerDashboardPage() {
                             updateOrderStatus(order.id, 'preparing');
                             showToast(`#${order.id} is now preparing`);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white"
                         >
                           <ChefHat className="h-3.5 w-3.5" />
                           Start Preparing
@@ -374,7 +374,7 @@ export function PartnerDashboardPage() {
                             updateOrderStatus(order.id, 'ready_for_pickup');
                             showToast(`#${order.id} ready for pickup`);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Mark Ready for Pickup
@@ -387,7 +387,7 @@ export function PartnerDashboardPage() {
                             updateOrderStatus(order.id, 'finding_driver');
                             showToast(`Searching UMN driver for #${order.id}`);
                           }}
-                          className="rounded-full bg-brand-ink px-4 py-2 text-xs font-bold text-white"
+                          className="rounded-full bg-brand-ink px-4 py-2 text-xs font-semibold text-white"
                         >
                           Request Available Driver
                         </button>
@@ -416,10 +416,10 @@ export function PartnerDashboardPage() {
 
       {/* Menu Management */}
       {tab === 'menu' && (
-        <section className="space-y-4 rounded-2xl border border-brand-ink/10 bg-white p-5">
+        <section className="space-y-4 rounded-2xl bg-brand-subtle p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-brand-ink">
+              <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
                 Menu Management · {currentRestaurant.name}
               </h2>
               <p className="text-xs text-neutral-500">
@@ -429,7 +429,7 @@ export function PartnerDashboardPage() {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-bold text-white hover:bg-brand-primary-hover"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white hover:bg-brand-primary-hover"
             >
               <Plus className="h-4 w-4" />
               Add Healthy Dish
@@ -450,7 +450,7 @@ export function PartnerDashboardPage() {
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-bold text-brand-ink">
+                  <h3 className="truncate text-sm font-semibold text-brand-ink">
                     {item.name}
                   </h3>
                   <p className="text-xs font-semibold text-brand-primary">
@@ -504,9 +504,9 @@ export function PartnerDashboardPage() {
                 estimatedDeliveryMinutes: Number(profileEta) || 20,
               });
             }}
-            className="space-y-3 rounded-2xl border border-brand-ink/10 bg-white p-5"
+            className="space-y-3 rounded-2xl bg-brand-subtle p-5"
           >
-            <h2 className="text-base font-bold text-brand-ink">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Kitchen Profile Settings
             </h2>
             <div>
@@ -529,7 +529,7 @@ export function PartnerDashboardPage() {
                   type="number"
                   value={profileMinOrder}
                   onChange={(e) => setProfileMinOrder(e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-bold text-brand-ink"
+                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-semibold text-brand-ink"
                 />
               </div>
               <div>
@@ -540,20 +540,20 @@ export function PartnerDashboardPage() {
                   type="number"
                   value={profileEta}
                   onChange={(e) => setProfileEta(e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-bold text-brand-ink"
+                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-semibold text-brand-ink"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="rounded-full bg-brand-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-primary-hover"
+              className="rounded-full bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
             >
               Save Profile
             </button>
           </form>
 
-          <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-            <h2 className="text-base font-bold text-brand-ink">
+          <section className="rounded-2xl bg-brand-subtle p-5">
+            <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
               Order History ({completedOrders.length} delivered)
             </h2>
             {completedOrders.length === 0 ? (
@@ -593,7 +593,7 @@ export function PartnerDashboardPage() {
         >
           <form
             onSubmit={handleSaveMenuItem}
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl space-y-3.5"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-brand-subtle p-5 shadow-2xl space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-brand-ink">
@@ -652,7 +652,7 @@ export function PartnerDashboardPage() {
                 value={dishPrice}
                 onChange={(e) => setDishPrice(e.target.value)}
                 placeholder="Price (IDR)"
-                className="rounded-xl bg-brand-subtle px-3 py-2 text-xs font-bold text-brand-ink"
+                className="rounded-xl bg-brand-subtle px-3 py-2 text-xs font-semibold text-brand-ink"
               />
             </div>
 
@@ -663,7 +663,7 @@ export function PartnerDashboardPage() {
                   type="number"
                   value={dishCalories}
                   onChange={(e) => setDishCalories(e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-semibold"
                 />
               </div>
               <div>
@@ -672,7 +672,7 @@ export function PartnerDashboardPage() {
                   type="number"
                   value={dishProtein}
                   onChange={(e) => setDishProtein(e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl bg-brand-subtle px-3 py-2 text-xs font-semibold"
                 />
               </div>
             </div>
@@ -706,7 +706,7 @@ export function PartnerDashboardPage() {
 
             <button
               type="submit"
-              className="w-full rounded-full bg-brand-primary py-3 text-xs font-bold text-white hover:bg-brand-primary-hover"
+              className="w-full rounded-full bg-brand-primary py-3 text-xs font-semibold text-white hover:bg-brand-primary-hover"
             >
               {editingItem ? 'Save Changes' : 'Publish Healthy Dish'}
             </button>

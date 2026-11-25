@@ -4,71 +4,20 @@ import { useApp } from '@/context/AppContext';
 
 export function BottomTabBar() {
   const { cartCount, orders } = useApp();
-  const hasActiveOrder = orders.some(
-    (o) => o.status !== 'delivered' && o.status !== 'cancelled'
-  );
-
+  const active = orders.some(o => !['delivered', 'cancelled'].includes(o.status));
   const tabs = [
     { to: '/', label: 'Home', icon: Home, end: true },
-    { to: '/browse', label: 'Browse', icon: Search, end: false },
-    { to: '/build-meal', label: 'Build', icon: ChefHat, highlight: true, end: false },
-    { to: '/cart', label: 'Carts', icon: ShoppingBag, badge: cartCount, end: false },
-    {
-      to: '/orders',
-      label: 'Orders',
-      icon: ReceiptText,
-      dot: hasActiveOrder,
-      end: false,
-    },
-    { to: '/account', label: 'Account', icon: User, end: false },
+    { to: '/browse', label: 'Browse', icon: Search },
+    { to: '/build-meal', label: 'Build', icon: ChefHat },
+    { to: '/cart', label: 'Carts', icon: ShoppingBag, badge: cartCount },
+    { to: '/orders', label: 'Orders', icon: ReceiptText, dot: active },
+    { to: '/account', label: 'Account', icon: User },
   ];
-
-  return (
-    <nav
-      aria-label="Customer bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-30 h-16 border-t border-brand-ink/10 bg-white/95 backdrop-blur-md md:hidden"
-    >
-      <div className="mx-auto grid h-full max-w-lg grid-cols-6 items-center px-1">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <NavLink
-              key={tab.to}
-              to={tab.to}
-              end={tab.end}
-              className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition ${
-                  isActive
-                    ? 'font-bold text-brand-primary'
-                    : tab.highlight
-                      ? 'font-semibold text-brand-primary/85 hover:text-brand-primary'
-                      : 'font-medium text-neutral-500 hover:text-brand-ink'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <div className="relative">
-                    <Icon
-                      className="h-5 w-5"
-                      strokeWidth={isActive ? 2.4 : 1.9}
-                    />
-                    {tab.badge !== undefined && tab.badge > 0 && (
-                      <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-primary px-1 text-[10px] font-bold text-white">
-                        {tab.badge}
-                      </span>
-                    )}
-                    {tab.dot && (
-                      <span className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-brand-dot ring-2 ring-white" />
-                    )}
-                  </div>
-                  <span>{tab.label}</span>
-                </>
-              )}
-            </NavLink>
-          );
-        })}
-      </div>
-    </nav>
-  );
+  return <nav aria-label="Customer navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <div className="mx-auto grid h-[66px] max-w-lg grid-cols-6 px-1">
+      {tabs.map(({ to, label, icon: Icon, ...tab }) => <NavLink key={to} to={to} end={tab.end} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 text-[10px] font-medium ${isActive ? 'text-black' : 'text-neutral-500'}`}>
+        {({ isActive }) => <><div className="relative"><Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.5 : 1.8} fill={isActive && label === 'Home' ? 'currentColor' : 'none'} />{!!tab.badge && <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-primary px-1 text-[9px] font-bold text-white">{tab.badge}</span>}{tab.dot && <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-brand-dot ring-2 ring-white" />}</div><span>{label}</span></>}
+      </NavLink>)}
+    </div>
+  </nav>;
 }

@@ -115,7 +115,7 @@ export function FoodDetailModal({
 
           {item.nutrition && (
             <div className="rounded-2xl border border-brand-ink/10 bg-brand-surface p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                 Nutrition Per Serving
               </p>
               <div className="mt-2.5 grid grid-cols-4 gap-2 text-center">
@@ -202,7 +202,7 @@ export function FoodDetailModal({
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="w-9 text-center text-sm font-bold text-brand-ink">
+              <span className="w-9 text-center text-sm font-semibold text-brand-ink">
                 {quantity}
               </span>
               <button

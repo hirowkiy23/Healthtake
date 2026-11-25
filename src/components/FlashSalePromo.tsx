@@ -55,7 +55,7 @@ export function FlashSalePromo({ onSelectDish }: FlashSalePromoProps) {
       {/* Top dashed section header matching reference screenshot */}
       <div className="flex items-center gap-3 px-1">
         <div className="h-px flex-1 border-t border-dashed border-neutral-300" />
-        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink">
           <Leaf className="h-4 w-4 text-brand-primary" />
           Limited-time healthy promos!
         </span>
@@ -105,7 +105,7 @@ export function FlashSalePromo({ onSelectDish }: FlashSalePromoProps) {
                 key={item.id}
                 type="button"
                 onClick={() => onSelectDish(item)}
-                className="flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:w-48"
+                className="flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-sm sm:w-48"
               >
                 <div className="relative h-28 w-full bg-brand-cream">
                   {item.imageUrl && (
@@ -136,13 +136,13 @@ export function FlashSalePromo({ onSelectDish }: FlashSalePromoProps) {
                     <p className="mt-1 truncate text-[11px] font-medium text-neutral-500">
                       {restaurant?.name ?? 'UMN Healthy Kitchen'}
                     </p>
-                    <h3 className="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-brand-ink sm:text-sm">
+                    <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-brand-ink sm:text-sm">
                       {item.name}
                     </h3>
                   </div>
 
                   <div className="mt-2.5 flex items-baseline gap-1.5">
-                    <span className="text-sm font-extrabold text-rose-600">
+                    <span className="text-sm font-semibold text-rose-600">
                       {formatIdr(item.priceIdr)}
                     </span>
                     {item.originalPriceIdr && (

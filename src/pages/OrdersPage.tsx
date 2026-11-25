@@ -36,7 +36,7 @@ function ReviewCard({ order }: { order: Order }) {
       }}
       className="rounded-2xl border border-brand-primary/25 bg-brand-cream/60 p-4 space-y-3"
     >
-      <p className="text-sm font-bold text-brand-ink">
+      <p className="text-sm font-semibold text-brand-ink">
         Rate your meal from {order.restaurantName}
       </p>
       <div className="flex items-center gap-1.5">
@@ -51,7 +51,7 @@ function ReviewCard({ order }: { order: Order }) {
             <Star
               className={`h-6 w-6 ${
                 star <= rating
-                  ? 'fill-amber-400 text-amber-400'
+                  ? 'fill-black text-black'
                   : 'text-neutral-300'
               }`}
             />
@@ -67,7 +67,7 @@ function ReviewCard({ order }: { order: Order }) {
       />
       <button
         type="submit"
-        className="rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white hover:bg-brand-primary-hover"
+        className="rounded-full bg-brand-primary px-5 py-2 text-xs font-semibold text-white hover:bg-brand-primary-hover"
       >
         Submit Rating &amp; Review
       </button>
@@ -105,13 +105,13 @@ export function OrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-ink">Orders &amp; Tracking</h1>
+          <h1 className="page-title">Orders &amp; Tracking</h1>
           <p className="text-xs text-neutral-500">
             Real-time shared order workflow across Customer, Kitchen Partner, and Driver
           </p>
         </div>
 
-        <div className="flex rounded-full bg-brand-subtle p-1 text-xs font-bold">
+        <div className="flex rounded-full bg-brand-subtle p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setTab('active')}
@@ -137,7 +137,7 @@ export function OrdersPage() {
         {/* Order selector list */}
         <div className="space-y-2.5 lg:col-span-1">
           {listToDisplay.length === 0 ? (
-            <div className="rounded-2xl border border-brand-ink/10 bg-white p-6 text-center text-xs text-neutral-500">
+            <div className="rounded-2xl bg-brand-subtle p-6 text-center text-xs text-neutral-500">
               No {tab} orders yet.
               <div className="mt-3">
                 <Link
@@ -163,7 +163,7 @@ export function OrdersPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-extrabold text-brand-ink">
+                    <span className="text-sm font-semibold text-brand-ink">
                       #{order.id}
                     </span>
                     <span
@@ -196,10 +196,10 @@ export function OrdersPage() {
         {/* Detailed Live Tracking Panel */}
         <div className="lg:col-span-2">
           {selectedOrder ? (
-            <div className="space-y-5 rounded-3xl border border-brand-ink/10 bg-white p-5 sm:p-6">
+            <div className="space-y-5 rounded-2xl bg-brand-subtle p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-brand-ink/10 pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
                     Order #{selectedOrder.id}
                   </span>
                   <h2 className="mt-0.5 text-xl font-extrabold text-brand-ink">
@@ -216,7 +216,7 @@ export function OrdersPage() {
                       <button
                         type="button"
                         onClick={() => advanceOrderStep(selectedOrder.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-primary-hover"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-primary-hover"
                       >
                         <FastForward className="h-3.5 w-3.5" />
                         Simulate Next Step
@@ -227,7 +227,7 @@ export function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => cancelOrder(selectedOrder.id)}
-                      className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       Cancel
@@ -239,7 +239,7 @@ export function OrdersPage() {
               {/* 9-step Live Status Timeline */}
               {selectedOrder.status !== 'cancelled' && (
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                     Live Order Progress
                   </p>
                   <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-3">
@@ -275,10 +275,10 @@ export function OrdersPage() {
                       <Bike className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase text-brand-primary">
+                      <p className="text-xs font-semibold uppercase text-brand-primary">
                         Assigned Driver
                       </p>
-                      <p className="text-sm font-bold text-brand-ink">
+                      <p className="text-sm font-semibold text-brand-ink">
                         {selectedOrder.driverName}
                       </p>
                       <p className="text-xs text-neutral-500">
@@ -293,7 +293,7 @@ export function OrdersPage() {
                       switchDemoRole('driver');
                       navigate('/driver');
                     }}
-                    className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-brand-ink ring-1 ring-brand-ink/10 hover:bg-brand-subtle"
+                    className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink ring-1 ring-brand-ink/10 hover:bg-brand-subtle"
                   >
                     Open Driver View
                   </button>
@@ -350,7 +350,7 @@ export function OrdersPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-3 flex justify-between border-t border-brand-ink/10 pt-2 text-sm font-extrabold text-brand-ink">
+                  <div className="mt-3 flex justify-between border-t border-brand-ink/10 pt-2 text-sm font-semibold text-brand-ink">
                     <span>Total</span>
                     <span>{formatIdr(selectedOrder.totalIdr)}</span>
                   </div>
@@ -363,7 +363,7 @@ export function OrdersPage() {
               )}
             </div>
           ) : (
-            <div className="rounded-3xl bg-white p-10 text-center text-sm text-neutral-500">
+            <div className="rounded-2xl bg-brand-subtle p-10 text-center text-sm text-neutral-500">
               Select an order to inspect live tracking.
             </div>
           )}

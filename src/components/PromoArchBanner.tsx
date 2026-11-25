@@ -27,7 +27,7 @@ export function PromoArchBanner() {
       <div className="pointer-events-auto relative mx-auto w-full max-w-xl overflow-visible pt-6">
         {/* Floating fresh leaf badge on apex matching Figma UI kit donut/offer badge */}
         <div className="pointer-events-none absolute top-0 left-1/2 z-10 -translate-x-1/2">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-amber-300 text-brand-accent shadow-md">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-amber-300 text-brand-accent shadow-sm">
             <Leaf className="h-6 w-6 fill-brand-primary text-brand-primary" />
           </div>
         </div>

@@ -92,7 +92,7 @@ export function AddressPickerModal({ isOpen, onClose }: AddressPickerModalProps)
                     }`}
                   />
                   <div>
-                    <p className="text-sm font-bold text-brand-ink">
+                    <p className="text-sm font-semibold text-brand-ink">
                       {addr.label}
                     </p>
                     <p className="mt-0.5 text-xs text-neutral-500">
@@ -118,14 +118,14 @@ export function AddressPickerModal({ isOpen, onClose }: AddressPickerModalProps)
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-subtle py-3 text-xs font-bold text-brand-ink transition hover:bg-neutral-200"
+            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-subtle py-3 text-xs font-semibold text-brand-ink transition hover:bg-neutral-200"
           >
             <Plus className="h-4 w-4" />
             Add Custom UMN-Area Address
           </button>
         ) : (
           <form onSubmit={handleSaveNew} className="mt-4 space-y-3 rounded-2xl bg-brand-surface p-4">
-            <p className="text-xs font-bold text-brand-ink">
+            <p className="text-xs font-semibold text-brand-ink">
               New Address (max {SERVICE_RADIUS_KM} km from UMN)
             </p>
             <input
@@ -161,7 +161,7 @@ export function AddressPickerModal({ isOpen, onClose }: AddressPickerModalProps)
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="flex-1 rounded-full bg-brand-primary py-2 text-xs font-bold text-white hover:bg-brand-primary-hover"
+                className="flex-1 rounded-full bg-brand-primary py-2 text-xs font-semibold text-white hover:bg-brand-primary-hover"
               >
                 Save & Select
               </button>

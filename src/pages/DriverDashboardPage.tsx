@@ -41,7 +41,7 @@ export function DriverDashboardPage() {
             <Bike className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-primary">
+            <p className="text-xs font-medium text-brand-primary">
               Driver Dashboard · UMN 1–2 km Zone
             </p>
             <h1 className="text-xl font-bold text-brand-ink">
@@ -68,19 +68,19 @@ export function DriverDashboardPage() {
 
       {/* Earnings & Completed KPIs */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
+        <div className="rounded-2xl bg-brand-subtle p-5">
           <p className="text-xs font-medium text-neutral-500">
             Completed Deliveries Today
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-brand-ink">
+          <p className="mt-1 text-2xl font-semibold tracking-[-.03em] text-brand-ink">
             {driver.completedDeliveries} trips
           </p>
         </div>
-        <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
+        <div className="rounded-2xl bg-brand-subtle p-5">
           <p className="text-xs font-medium text-neutral-500">
             Earnings Today (Sample)
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-brand-primary">
+          <p className="mt-1 text-2xl font-semibold tracking-[-.03em] text-brand-primary">
             {formatIdr(driver.earningsTodayIdr)}
           </p>
         </div>
@@ -89,7 +89,7 @@ export function DriverDashboardPage() {
       {/* Active Delivery */}
       {activeDeliveries.length > 0 && (
         <section className="space-y-3 rounded-3xl border-2 border-brand-primary bg-white p-5">
-          <h2 className="text-base font-bold text-brand-ink">
+          <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
             Active Delivery ({activeDeliveries.length})
           </h2>
 
@@ -99,10 +99,10 @@ export function DriverDashboardPage() {
               className="space-y-4 rounded-2xl bg-brand-surface p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-brand-ink">
+                <span className="text-sm font-semibold text-brand-ink">
                   Order #{order.id} · {order.customerName}
                 </span>
-                <span className="rounded-full bg-brand-primary px-3 py-1 text-xs font-bold text-white">
+                <span className="rounded-full bg-brand-primary px-3 py-1 text-xs font-semibold text-white">
                   {ORDER_STATUS_LABELS[order.status]}
                 </span>
               </div>
@@ -132,7 +132,7 @@ export function DriverDashboardPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-bold text-brand-primary">
+                <span className="text-xs font-semibold text-brand-primary">
                   Delivery Fee Payout: {formatIdr(order.deliveryFeeIdr)}
                 </span>
 
@@ -144,7 +144,7 @@ export function DriverDashboardPage() {
                         updateOrderStatus(order.id, 'picked_up');
                         showToast(`Picked up #${order.id}`);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-primary-hover"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
                     >
                       <PackageCheck className="h-4 w-4" />
                       Mark Food Picked Up
@@ -158,7 +158,7 @@ export function DriverDashboardPage() {
                         updateOrderStatus(order.id, 'on_the_way');
                         showToast(`On the way to ${order.deliveryAddress}`);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-primary-hover"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
                     >
                       <Navigation className="h-4 w-4" />
                       Start Delivery (On the Way)
@@ -172,7 +172,7 @@ export function DriverDashboardPage() {
                         updateOrderStatus(order.id, 'delivered');
                         showToast(`Order #${order.id} delivered! Earnings updated.`);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-bold text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-5 py-2.5 text-xs font-semibold text-white"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       Mark Order Delivered
@@ -186,8 +186,8 @@ export function DriverDashboardPage() {
       )}
 
       {/* Incoming Delivery Requests */}
-      <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-        <h2 className="text-base font-bold text-brand-ink">
+      <section className="rounded-2xl bg-brand-subtle p-5">
+        <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
           Available Delivery Requests ({driver.isOnline ? availableRequests.length : 0})
         </h2>
 
@@ -207,10 +207,10 @@ export function DriverDashboardPage() {
                 className="rounded-2xl border border-brand-ink/10 bg-brand-surface p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-brand-ink">
+                  <span className="text-sm font-semibold text-brand-ink">
                     Order #{order.id}
                   </span>
-                  <span className="rounded-full bg-brand-cream px-3 py-1 text-xs font-bold text-brand-primary">
+                  <span className="rounded-full bg-brand-cream px-3 py-1 text-xs font-semibold text-brand-primary">
                     Payout {formatIdr(order.deliveryFeeIdr)}
                   </span>
                 </div>
@@ -225,14 +225,14 @@ export function DriverDashboardPage() {
                   <button
                     type="button"
                     onClick={() => acceptDeliveryRequest(order.id)}
-                    className="flex-1 rounded-full bg-brand-primary py-2.5 text-xs font-bold text-white hover:bg-brand-primary-hover"
+                    className="flex-1 rounded-full bg-brand-primary py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
                   >
                     Accept Delivery
                   </button>
                   <button
                     type="button"
                     onClick={() => declineDeliveryRequest(order.id)}
-                    className="rounded-full bg-white px-4 py-2.5 text-xs font-bold text-neutral-600 ring-1 ring-brand-ink/10 hover:bg-brand-subtle"
+                    className="rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-neutral-600 ring-1 ring-brand-ink/10 hover:bg-brand-subtle"
                   >
                     Reject
                   </button>
@@ -244,8 +244,8 @@ export function DriverDashboardPage() {
       </section>
 
       {/* Delivery History */}
-      <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-        <h2 className="text-base font-bold text-brand-ink">
+      <section className="rounded-2xl bg-brand-subtle p-5">
+        <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
           Completed Delivery History ({completedHistory.length})
         </h2>
         <div className="mt-3 space-y-2">

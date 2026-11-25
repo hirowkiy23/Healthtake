@@ -52,11 +52,11 @@ export function RestaurantDetailPage() {
 
   if (!restaurant) {
     return (
-      <div className="rounded-3xl bg-white p-10 text-center shadow-2xs">
+      <div className="rounded-2xl bg-brand-subtle p-10 text-center shadow-2xs">
         <h1 className="text-xl font-bold text-brand-ink">Kitchen not found</h1>
         <Link
           to="/browse"
-          className="mt-4 inline-block rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white"
+          className="mt-4 inline-block rounded-full bg-brand-primary px-5 py-2 text-xs font-semibold text-white"
         >
           Back to Browse
         </Link>
@@ -73,7 +73,7 @@ export function RestaurantDetailPage() {
   return (
     <div className="space-y-6">
       {/* Cover Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-white shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl bg-brand-subtle">
         <div className="relative h-56 w-full bg-brand-cream sm:h-72">
           <img
             src={restaurant.coverImageUrl}
@@ -104,11 +104,11 @@ export function RestaurantDetailPage() {
 
           <div className="absolute right-4 bottom-4 left-4 text-white">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-brand-primary px-3 py-0.5 text-xs font-bold">
+              <span className="rounded-full bg-brand-primary px-3 py-0.5 text-xs font-semibold">
                 {restaurant.category}
               </span>
               {restaurant.promoTag && (
-                <span className="rounded-full bg-white/90 px-3 py-0.5 text-xs font-bold text-brand-accent">
+                <span className="rounded-full bg-white/90 px-3 py-0.5 text-xs font-semibold text-brand-accent">
                   {restaurant.promoTag}
                 </span>
               )}
@@ -116,7 +116,7 @@ export function RestaurantDetailPage() {
                 Sample Partner
               </span>
             </div>
-            <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-.03em] sm:text-3xl">
               {restaurant.name}
             </h1>
           </div>
@@ -129,7 +129,7 @@ export function RestaurantDetailPage() {
 
           <div className="flex flex-wrap items-center gap-4 border-t border-brand-ink/10 pt-3 text-xs font-medium text-neutral-700">
             <span className="inline-flex items-center gap-1 font-bold text-brand-ink">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+              <Star className="h-4 w-4 fill-black text-black" />
               {restaurant.rating.toFixed(1)} ({restaurant.reviewCount} reviews)
             </span>
             <span className="inline-flex items-center gap-1">
@@ -159,7 +159,7 @@ export function RestaurantDetailPage() {
               <ChefHat className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-extrabold">
+              <p className="text-sm font-semibold">
                 Build Your Own Custom Plate
               </p>
               <p className="text-xs text-white/90">
@@ -167,7 +167,7 @@ export function RestaurantDetailPage() {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-bold text-brand-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-semibold text-brand-primary">
             Open Builder
             <ArrowRight className="h-3.5 w-3.5" />
           </span>
@@ -181,7 +181,7 @@ export function RestaurantDetailPage() {
             key={cat}
             type="button"
             onClick={() => setSelectedCat(cat)}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
               selectedCat === cat
                 ? 'bg-brand-ink text-white'
                 : 'bg-brand-subtle text-brand-ink hover:bg-neutral-200'
@@ -197,7 +197,7 @@ export function RestaurantDetailPage() {
         {visibleItems.map((item) => (
           <div
             key={item.id}
-            className={`flex gap-3.5 rounded-2xl border border-brand-ink/10 bg-white p-3.5 transition ${
+            className={`flex gap-3.5 rounded-2xl bg-brand-subtle p-3.5 transition ${
               item.isAvailable ? 'hover:shadow-sm' : 'opacity-65'
             }`}
           >
@@ -217,7 +217,7 @@ export function RestaurantDetailPage() {
                     </span>
                   )}
                 </div>
-                <h2 className="mt-1 text-sm font-bold text-brand-ink sm:text-base">
+                <h2 className="mt-1 text-sm font-semibold text-brand-ink sm:text-base">
                   {item.name}
                 </h2>
                 <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
@@ -226,7 +226,7 @@ export function RestaurantDetailPage() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-sm font-extrabold text-brand-ink">
+                <span className="text-sm font-semibold text-brand-ink">
                   {formatIdr(item.priceIdr)}
                 </span>
                 {item.nutrition && (
@@ -259,7 +259,7 @@ export function RestaurantDetailPage() {
                     if (res.needsSwitchConfirm) setSelectedDish(item);
                   }}
                   aria-label={`Quick add ${item.name}`}
-                  className="absolute -right-1.5 -bottom-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary text-white shadow-md transition hover:bg-brand-primary-hover"
+                  className="absolute -right-1.5 -bottom-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -270,8 +270,8 @@ export function RestaurantDetailPage() {
       </section>
 
       {/* Customer Reviews */}
-      <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-        <h2 className="text-base font-bold text-brand-ink">
+      <section className="rounded-2xl bg-brand-subtle p-5">
+        <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
           Customer Reviews ({restaurantReviews.length})
         </h2>
         {restaurantReviews.length === 0 ? (
@@ -288,7 +288,7 @@ export function RestaurantDetailPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-brand-ink">{rev.authorName}</span>
                   <span className="inline-flex items-center gap-1 font-bold text-amber-600">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <Star className="h-3.5 w-3.5 fill-black text-black" />
                     {rev.rating}.0 · <span className="font-normal text-neutral-400">{rev.createdAt}</span>
                   </span>
                 </div>
@@ -304,7 +304,7 @@ export function RestaurantDetailPage() {
         <div className="sticky bottom-16 z-20 md:bottom-4">
           <Link
             to="/cart"
-            className="mx-auto flex max-w-md items-center justify-between rounded-full bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-xl transition hover:bg-brand-primary-hover"
+            className="mx-auto flex max-w-md items-center justify-between rounded-full bg-brand-primary px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-brand-primary-hover"
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingBag className="h-4 w-4" />

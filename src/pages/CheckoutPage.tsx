@@ -27,11 +27,11 @@ export function CheckoutPage() {
 
   if (cart.length === 0 || !cartRestaurant) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl bg-white p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl bg-brand-subtle p-8 text-center">
         <h1 className="text-lg font-bold text-brand-ink">Nothing to checkout</h1>
         <Link
           to="/browse"
-          className="mt-4 inline-block rounded-full bg-brand-primary px-5 py-2.5 text-xs font-bold text-white"
+          className="mt-4 inline-block rounded-full bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white"
         >
           Browse Healthy Meals
         </Link>
@@ -58,7 +58,7 @@ export function CheckoutPage() {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-brand-ink">Checkout</h1>
+          <h1 className="page-title">Checkout</h1>
           <p className="text-xs text-neutral-500">
             Ordering from {cartRestaurant.name}
           </p>
@@ -66,10 +66,10 @@ export function CheckoutPage() {
       </div>
 
       {/* Fulfillment mode */}
-      <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
+      <div className="rounded-2xl bg-brand-subtle p-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-brand-ink">Fulfillment Mode</h2>
-          <div className="flex rounded-full bg-brand-subtle p-1 text-xs font-bold">
+          <h2 className="text-sm font-semibold text-brand-ink">Fulfillment Mode</h2>
+          <div className="flex rounded-full bg-brand-subtle p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setFulfillmentMode('delivery')}
@@ -95,7 +95,7 @@ export function CheckoutPage() {
           <div className="flex items-start gap-2.5">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" />
             <div>
-              <p className="text-xs font-bold text-brand-ink">
+              <p className="text-xs font-semibold text-brand-ink">
                 {fulfillmentMode === 'pickup'
                   ? `Pickup at ${cartRestaurant.name}`
                   : selectedAddress.label}
@@ -111,7 +111,7 @@ export function CheckoutPage() {
             <button
               type="button"
               onClick={() => setAddressModalOpen(true)}
-              className="shrink-0 text-xs font-bold text-brand-primary hover:underline"
+              className="shrink-0 text-xs font-semibold text-brand-primary hover:underline"
             >
               Change
             </button>
@@ -120,10 +120,10 @@ export function CheckoutPage() {
       </div>
 
       {/* Order notes */}
-      <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
+      <div className="rounded-2xl bg-brand-subtle p-5">
         <label
           htmlFor="checkout-notes"
-          className="block text-sm font-bold text-brand-ink"
+          className="block text-sm font-semibold text-brand-ink"
         >
           Order &amp; Driver Notes
         </label>
@@ -138,8 +138,8 @@ export function CheckoutPage() {
       </div>
 
       {/* Payment method */}
-      <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-        <h2 className="text-sm font-bold text-brand-ink">Payment Method</h2>
+      <div className="rounded-2xl bg-brand-subtle p-5">
+        <h2 className="text-sm font-semibold text-brand-ink">Payment Method</h2>
         <p className="text-[11px] text-neutral-500">
           Simulated payment selection for MVP demonstration
         </p>
@@ -159,7 +159,7 @@ export function CheckoutPage() {
                 key={method.id}
                 type="button"
                 onClick={() => setPaymentMethod(method.id)}
-                className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs font-bold transition ${
+                className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs font-semibold transition ${
                   active
                     ? 'border-brand-primary bg-brand-primary/5 text-brand-accent'
                     : 'border-brand-ink/10 bg-white text-brand-ink hover:bg-brand-subtle'
@@ -174,8 +174,8 @@ export function CheckoutPage() {
       </div>
 
       {/* Order Summary */}
-      <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-        <h2 className="text-sm font-bold text-brand-ink">Order Summary</h2>
+      <div className="rounded-2xl bg-brand-subtle p-5">
+        <h2 className="text-sm font-semibold text-brand-ink">Order Summary</h2>
         <ul className="mt-3 space-y-2 border-b border-brand-ink/10 pb-3 text-xs">
           {cart.map((entry) => (
             <li key={entry.menuItem.id} className="flex justify-between">

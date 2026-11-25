@@ -199,7 +199,7 @@ export function BuildMealPage() {
           </span>
         </div>
 
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="mt-4 text-2xl font-semibold tracking-[-.03em] tracking-tight sm:text-3xl">
           Build Your Own Healthy Warteg
         </h1>
         <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-white/90 sm:text-sm">
@@ -222,7 +222,7 @@ export function BuildMealPage() {
                   onClick={() => applyPreset(preset.id, preset.optionIds)}
                   className={`rounded-2xl px-3.5 py-2.5 text-left transition ${
                     active
-                      ? 'bg-white text-brand-ink shadow-md'
+                      ? 'bg-white text-brand-ink shadow-sm'
                       : 'bg-white/15 text-white hover:bg-white/25'
                   }`}
                 >
@@ -260,7 +260,7 @@ export function BuildMealPage() {
             return (
               <section
                 key={slotConfig.id}
-                className="rounded-3xl border border-brand-ink/10 bg-white p-4 shadow-2xs sm:p-5"
+                className="rounded-2xl bg-brand-subtle p-4 shadow-2xs sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-ink/10 pb-3">
                   <div className="flex items-center gap-2.5">
@@ -274,7 +274,7 @@ export function BuildMealPage() {
                       {slotConfig.step}
                     </span>
                     <div>
-                      <h2 className="text-base font-bold text-brand-ink">
+                      <h2 className="text-base font-semibold tracking-[-.015em] text-brand-ink">
                         {slotConfig.title}
                       </h2>
                       <p className="text-[11px] text-neutral-500">
@@ -316,7 +316,7 @@ export function BuildMealPage() {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <span className="text-sm font-bold text-brand-ink">
+                              <span className="text-sm font-semibold text-brand-ink">
                                 {option.name}
                               </span>
                               <span
@@ -362,7 +362,7 @@ export function BuildMealPage() {
 
         {/* Right: Sticky Live Tray & Nutrition Summary */}
         <aside className="lg:col-span-1">
-          <div className="sticky top-20 space-y-4 rounded-3xl border border-brand-ink/10 bg-white p-5 shadow-sm">
+          <div className="sticky top-20 space-y-4 rounded-2xl bg-brand-subtle p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Utensils className="h-4 w-4 text-brand-primary" />
@@ -385,7 +385,7 @@ export function BuildMealPage() {
 
             <CustomTrayPreview selectedOptions={selectedOptions} />
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-cream px-3 py-1 text-xs font-bold text-brand-accent">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-cream px-3 py-1 text-xs font-semibold text-brand-accent">
               <Flame className="h-3.5 w-3.5 text-brand-primary" />
               {balanceBadge}
             </span>
@@ -394,25 +394,25 @@ export function BuildMealPage() {
             <div className="rounded-2xl bg-brand-surface p-3.5">
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="rounded-xl bg-white p-2 shadow-2xs">
-                  <p className="text-sm font-extrabold text-brand-ink">
+                  <p className="text-sm font-semibold text-brand-ink">
                     {totalNutrition.calories}
                   </p>
                   <p className="text-[10px] text-neutral-500">kcal</p>
                 </div>
                 <div className="rounded-xl bg-white p-2 shadow-2xs">
-                  <p className="text-sm font-extrabold text-brand-primary">
+                  <p className="text-sm font-semibold text-brand-primary">
                     {totalNutrition.proteinGrams}g
                   </p>
                   <p className="text-[10px] text-neutral-500">Protein</p>
                 </div>
                 <div className="rounded-xl bg-white p-2 shadow-2xs">
-                  <p className="text-sm font-extrabold text-brand-ink">
+                  <p className="text-sm font-semibold text-brand-ink">
                     {totalNutrition.carbsGrams}g
                   </p>
                   <p className="text-[10px] text-neutral-500">Carbs</p>
                 </div>
                 <div className="rounded-xl bg-white p-2 shadow-2xs">
-                  <p className="text-sm font-extrabold text-brand-ink">
+                  <p className="text-sm font-semibold text-brand-ink">
                     {totalNutrition.fatGrams}g
                   </p>
                   <p className="text-[10px] text-neutral-500">Fat</p>
@@ -520,7 +520,7 @@ export function BuildMealPage() {
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="w-8 text-center text-xs font-bold">
+                <span className="w-8 text-center text-xs font-semibold">
                   {quantity}
                 </span>
                 <button
@@ -537,7 +537,7 @@ export function BuildMealPage() {
                 type="button"
                 disabled={!isReady}
                 onClick={() => handleAddToCart(false)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-primary px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:bg-neutral-300"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-primary px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:bg-neutral-300"
               >
                 <ShoppingBag className="h-4 w-4" />
                 {isReady
