@@ -1,0 +1,62 @@
+name: CustomerApp
+options:
+  bundleIdPrefix: com.healthtake
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift.git
+    exactVersion: 2.55.8
+
+targets:
+  CustomerApp:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/CustomerApp
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    info:
+      path: Sources/CustomerApp/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Healthtake
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        SupabaseURL: http://127.0.0.1:54321
+        SupabaseAnonKey: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
+        BackendBaseURL: http://127.0.0.1:3000
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.healthtake.customer
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+
+  CustomerAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/CustomerAppTests
+    dependencies:
+      - target: CustomerApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "6.0"
+
+schemes:
+  CustomerApp:
+    build:
+      targets:
+        CustomerApp: all
+        CustomerAppTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - CustomerAppTests

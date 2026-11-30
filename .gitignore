@@ -10,3 +10,5 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 supabase/.temp/
+supabase/.branches/
+supabase/snippets/
