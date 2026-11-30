@@ -13,6 +13,8 @@ import { DriverDashboardPage } from '@/pages/DriverDashboardPage';
 import { OrdersPage } from '@/pages/OrdersPage';
 import { PartnerDashboardPage } from '@/pages/PartnerDashboardPage';
 import { RestaurantDetailPage } from '@/pages/RestaurantDetailPage';
+import { RestaurantDashboardPage } from '@/pages/restaurant/RestaurantDashboardPage';
+import { RestaurantLoginPage } from '@/pages/restaurant/RestaurantLoginPage';
 import { SplashPage } from '@/pages/SplashPage';
 import { WelcomePage } from '@/pages/WelcomePage';
 
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="/splash" element={<SplashPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/auth" element={<AuthPage />} />
+        <Route path="/restaurant/login" element={<RestaurantLoginPage />} />
+        <Route path="/restaurant" element={<RestaurantDashboardPage />} />
 
         <Route
           path="/*"
@@ -39,10 +43,6 @@ export default function App() {
                 <Route path="/orders/:orderId" element={<OrdersPage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/partner" element={<PartnerDashboardPage />} />
-                <Route
-                  path="/restaurant"
-                  element={<Navigate to="/partner" replace />}
-                />
                 <Route path="/driver" element={<DriverDashboardPage />} />
                 <Route path="/admin" element={<AdminPromotionsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
