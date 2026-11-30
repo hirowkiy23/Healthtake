@@ -10,5 +10,13 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 supabase/.temp/
+
+# Local-only delivery platform (not part of the Vercel web deploy)
+apps/
+backend/
+packages/
+supabase/config.jsonc
+supabase/migrations/
+supabase/seed.sql
+supabase/tests/
 supabase/.branches/
-supabase/snippets/
