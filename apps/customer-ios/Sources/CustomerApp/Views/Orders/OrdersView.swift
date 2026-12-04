@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 struct OrdersView: View {
     @StateObject private var viewModel = OrderTrackingViewModel()
@@ -92,6 +93,9 @@ struct OrderTrackingView: View {
             VStack(alignment: .leading, spacing: 18) {
                 if let order = viewModel.selectedOrder {
                     orderSummary(order)
+                    if isTrackingDriver(order.status) {
+                        driverTrackingSection(order)
+                    }
                     timeline(order.status)
                 } else {
                     ProgressView("Loading order…")
@@ -131,6 +135,54 @@ struct OrderTrackingView: View {
             Text("Live status: \(order.status.displayName)")
                 .font(.subheadline.bold())
                 .foregroundStyle(statusColor(order.status))
+        }
+        .padding(14)
+        .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func isTrackingDriver(_ status: OrderStatus) -> Bool {
+        status == .driverAssigned
+            || status == .arrivedAtRestaurant
+            || status == .pickedUp
+            || status == .onTheWay
+            || status == .arrived
+    }
+
+    /// Live map + ETA shown once a driver is assigned.
+    private func driverTrackingSection(_ order: Order) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let location = viewModel.driverLocation {
+                Map(
+                    coordinateRegion: .constant(
+                        MKCoordinateRegion(
+                            center: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude),
+                            span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                        )
+                    ),
+                    annotationItems: [DriverMapPin(location: location)]
+                ) { pin in
+                    MapAnnotation(coordinate: pin.coordinate) {
+                        Image(systemName: "bicycle.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+                    }
+                }
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else {
+                HStack {
+                    ProgressView()
+                    Text("Waiting for driver location…")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let eta = order.etaMinutes, eta > 0 {
+                Label("Estimated arrival: ~\(eta) min", systemImage: "clock")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+            }
         }
         .padding(14)
         .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -184,5 +236,16 @@ struct OrderTrackingView: View {
         default:
             return .blue
         }
+    }
+}
+
+/// Identifiable wrapper for a driver location so it can drive a `Map`'s
+/// annotation items on iOS 16.
+private struct DriverMapPin: Identifiable {
+    let id = UUID()
+    let coordinate: CLLocationCoordinate2D
+
+    init(location: DriverLocation) {
+        coordinate = CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)
     }
 }

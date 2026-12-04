@@ -13,13 +13,7 @@ struct ActiveDeliveryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 orderHeader
-
-                if order.status == .readyForPickup {
-                    pickupStage
-                } else if order.status == .pickedUp {
-                    deliveryStage
-                }
-
+                progressStages
                 mapSection
                 actionButton
 
@@ -65,28 +59,60 @@ struct ActiveDeliveryView: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var pickupStage: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Stage 1: Pickup")
-                .font(.headline)
-            Text("Travel to the restaurant and confirm pickup once the food is ready.")
-                .foregroundStyle(.secondary)
+    /// GoFood-style stage tracker: Pickup (assigned → at restaurant → picked up)
+    /// then Delivery (on the way → arrived → delivered).
+    private var progressStages: some View {
+        let pickupSteps: [OrderStatus] = [.driverAssigned, .arrivedAtRestaurant, .pickedUp]
+        let deliverySteps: [OrderStatus] = [.onTheWay, .arrived, .delivered]
+
+        return VStack(alignment: .leading, spacing: 12) {
+            stageHeader("Stage 1 · Pickup", reached: reachedAny(of: pickupSteps))
+            stageRows(pickupSteps)
+
+            Divider()
+
+            stageHeader("Stage 2 · Delivery", reached: reachedAny(of: deliverySteps))
+            stageRows(deliverySteps)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.blue.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var deliveryStage: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Stage 2: Delivery")
-                .font(.headline)
-            Text("Drive to the customer and confirm delivery.")
-                .foregroundStyle(.secondary)
+    private func stageHeader(_ title: String, reached: Bool) -> some View {
+        HStack {
+            Text(title).font(.headline)
+            Spacer()
+            if reached {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func stageRows(_ steps: [OrderStatus]) -> some View {
+        ForEach(steps, id: \.self) { step in
+            HStack(spacing: 10) {
+                Image(systemName: isReached(step) ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isReached(step) ? Color(red: 0.18, green: 0.49, blue: 0.20) : .secondary)
+                Text(step.displayName)
+                    .font(.subheadline)
+                    .foregroundStyle(isReached(step) ? .primary : .secondary)
+                Spacer()
+            }
+        }
+    }
+
+    private func isReached(_ step: OrderStatus) -> Bool {
+        // A step is reached if the current status is at or beyond it in the flow.
+        let flow: [OrderStatus] = [.driverAssigned, .arrivedAtRestaurant, .pickedUp, .onTheWay, .arrived, .delivered]
+        guard let cur = flow.firstIndex(of: order.status), let idx = flow.firstIndex(of: step) else {
+            return false
+        }
+        return idx <= cur
+    }
+
+    private func reachedAny(of steps: [OrderStatus]) -> Bool {
+        steps.contains { isReached($0) }
     }
 
     private var mapSection: some View {
@@ -95,30 +121,34 @@ struct ActiveDeliveryView: View {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
+    @ViewBuilder
     private var actionButton: some View {
         Group {
-            if order.status == .readyForPickup {
-                Button {
-                    Task {
-                        _ = await delivery.confirmPickup(order.id)
-                    }
-                } label: {
-                    Text(delivery.isWorking ? "Working…" : "Confirm Order Pickup")
-                }
-                .buttonStyle(PrimaryButtonStyle(enabled: !delivery.isWorking))
-                .disabled(delivery.isWorking)
-            } else if order.status == .pickedUp {
-                Button {
-                    Task {
-                        await delivery.complete(order.id)
-                    }
-                } label: {
-                    Text(delivery.isWorking ? "Working…" : "Confirm Delivery")
-                }
-                .buttonStyle(PrimaryButtonStyle(enabled: !delivery.isWorking))
-                .disabled(delivery.isWorking)
+            switch order.status {
+            case .driverAssigned:
+                action("Arrive at Restaurant") { _ = await delivery.arriveAtRestaurant(order.id) }
+            case .arrivedAtRestaurant, .readyForPickup:
+                action("Confirm Order Pickup") { _ = await delivery.confirmPickup(order.id) }
+            case .pickedUp:
+                action("Start Delivery") { _ = await delivery.startDelivery(order.id) }
+            case .onTheWay:
+                action("Arrived at Customer") { _ = await delivery.arriveAtCustomer(order.id) }
+            case .arrived:
+                action("Confirm Delivery") { await delivery.complete(order.id) }
+            default:
+                EmptyView()
             }
         }
+    }
+
+    private func action(_ title: String, _ perform: @escaping () async -> Void) -> some View {
+        Button {
+            Task { await perform() }
+        } label: {
+            Text(delivery.isWorking ? "Working…" : title)
+        }
+        .buttonStyle(PrimaryButtonStyle(enabled: !delivery.isWorking))
+        .disabled(delivery.isWorking)
     }
 
     private func centerMap() {

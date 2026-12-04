@@ -148,6 +148,18 @@ final class APIClient {
         return try await perform(request, as: DeliveryOrder.self)
     }
 
+    /// PATCH /api/orders/:id/status — granular delivery milestone updates
+    /// (arrived_at_restaurant, on_the_way, arrived). The backend validates the
+    /// transition against the order-status guard.
+    func updateOrderStatus(orderId: UUID, status: String) async throws -> DeliveryOrder {
+        struct Payload: Encodable {
+            let status: String
+        }
+        let body = try SupabaseJSON.encoder.encode(Payload(status: status))
+        let request = try await makeRequest(path: "/api/orders/\(orderId.uuidString)/status", method: "PATCH", body: body)
+        return try await perform(request, as: DeliveryOrder.self)
+    }
+
     func deliveryHistory() async throws -> [DeliveryOrder] {
         let request = try await makeRequest(path: "/api/drivers/deliveries/history")
         return try await perform(request, as: [DeliveryOrder].self)

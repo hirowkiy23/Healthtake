@@ -156,6 +156,27 @@ final class APIClient {
         return try await perform(request, as: Order.self)
     }
 
+    /// GET /api/orders/:id/driver-location — the assigned driver's live
+    /// location, or nil when no driver is assigned yet.
+    func driverLocation(orderId: UUID) async throws -> DriverLocation? {
+        let request = try await makeRequest(path: "/api/orders/\(orderId.uuidString)/driver-location", authenticated: true)
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw APIError.network(error)
+        }
+        guard let http = response as? HTTPURLResponse, (200 ... 299).contains(http.statusCode) else {
+            throw APIError.invalidResponse
+        }
+        // The backend returns JSON `null` when no driver is assigned.
+        if data.isEmpty || String(data: data, encoding: .utf8) == "null" {
+            return nil
+        }
+        return try SupabaseJSON.decoder.decode(DriverLocation.self, from: data)
+    }
+
     /// POST /api/orders — trusted order creation. Sends only IDs + quantities +
     /// address; the backend computes authoritative pricing inside a database
     /// transaction and returns `{ order_id }`.

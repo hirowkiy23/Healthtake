@@ -97,6 +97,7 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
     let deliveryAddress: String
     let deliveryLatitude: Double?
     let deliveryLongitude: Double?
+    let etaMinutes: Int?
     let createdAt: Date
     let updatedAt: Date
 
@@ -112,7 +113,22 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
         case deliveryAddress = "delivery_address"
         case deliveryLatitude = "delivery_latitude"
         case deliveryLongitude = "delivery_longitude"
+        case etaMinutes = "eta_minutes"
         case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+}
+
+/// The assigned driver's live location, returned by
+/// `GET /api/orders/:id/driver-location`.
+struct DriverLocation: Codable, Sendable {
+    let latitude: Double
+    let longitude: Double
+    let updatedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case latitude
+        case longitude
         case updatedAt = "updated_at"
     }
 }

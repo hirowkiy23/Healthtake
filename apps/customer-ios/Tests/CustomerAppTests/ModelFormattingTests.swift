@@ -23,14 +23,17 @@ final class OrderStatusTests: XCTestCase {
         XCTAssertTrue(OrderStatus.delivered.isTerminal)
         XCTAssertTrue(OrderStatus.rejected.isTerminal)
         XCTAssertTrue(OrderStatus.cancelled.isTerminal)
+        XCTAssertTrue(OrderStatus.deliveryFailed.isTerminal)
+        XCTAssertTrue(OrderStatus.refunded.isTerminal)
         XCTAssertFalse(OrderStatus.pending.isTerminal)
         XCTAssertFalse(OrderStatus.preparing.isTerminal)
+        XCTAssertFalse(OrderStatus.onTheWay.isTerminal)
     }
 
     func testTrackingFlowOrder() {
         XCTAssertEqual(
             OrderStatus.trackingFlow,
-            [.pending, .accepted, .preparing, .readyForPickup, .pickedUp, .delivered]
+            [.pending, .accepted, .preparing, .readyForPickup, .driverAssigned, .pickedUp, .onTheWay, .arrived, .delivered]
         )
     }
 }
