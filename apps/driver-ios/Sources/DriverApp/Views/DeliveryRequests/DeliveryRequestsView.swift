@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Full-screen list of available delivery requests, reached from the
-/// dashboard. Keeps the dashboard itself focused.
+/// Full-screen list of incoming delivery requests broadcast by the automatic
+/// matcher. The driver can accept or reject each.
 struct DeliveryRequestsView: View {
     @StateObject private var dashboard = DashboardViewModel()
-    @StateObject private var delivery = DeliveryViewModel()
 
     var body: some View {
         ScrollView {
@@ -15,37 +14,17 @@ struct DeliveryRequestsView: View {
                         .padding(.top, 40)
                 } else if let error = dashboard.errorMessage {
                     ErrorBanner(message: error)
-                } else if dashboard.availableDeliveries.isEmpty {
+                } else if dashboard.incomingRequests.isEmpty {
                     EmptyStateView(
-                        title: "No available requests",
+                        title: "No incoming requests",
                         systemImage: "tray",
                         message: dashboard.isOnline
-                            ? "Ready-for-pickup orders will appear here."
+                            ? "New delivery requests will appear here."
                             : "Go online to receive delivery requests."
                     )
                 } else {
-                    ForEach(dashboard.availableDeliveries) { order in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(order.restaurants?.name ?? "Restaurant")
-                                .font(.subheadline.bold())
-                            Text(order.deliveryAddress)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Button {
-                                Task {
-                                    if await delivery.accept(order.id) {
-                                        await dashboard.load()
-                                    }
-                                }
-                            } label: {
-                                Text(delivery.isWorking ? "Accepting…" : "Accept Delivery")
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(Color(red: 0.18, green: 0.49, blue: 0.20))
-                            .disabled(delivery.isWorking)
-                        }
-                        .padding(14)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    ForEach(dashboard.incomingRequests) { request in
+                        requestCard(request)
                     }
                 }
             }
@@ -54,5 +33,45 @@ struct DeliveryRequestsView: View {
         .navigationTitle("Delivery Requests")
         .refreshable { await dashboard.load() }
         .task { await dashboard.load() }
+    }
+
+    private func requestCard(_ request: DeliveryRequest) -> some View {
+        let order = request.orders
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(order?.restaurants?.name ?? "Restaurant")
+                .font(.subheadline.bold())
+            Text(order?.deliveryAddress ?? "")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let total = order?.totalAmount {
+                Text(total.idrFormatted)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+            }
+
+            HStack(spacing: 10) {
+                Button {
+                    Task { await dashboard.reject(request) }
+                } label: {
+                    Text("Reject")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+
+                Button {
+                    Task {
+                        _ = await dashboard.accept(request)
+                    }
+                } label: {
+                    Text("Accept")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.18, green: 0.49, blue: 0.20))
+            }
+        }
+        .padding(14)
+        .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

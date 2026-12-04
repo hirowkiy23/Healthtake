@@ -365,4 +365,115 @@ router.get('/deliveries/history', requireAuth, requireRole('driver'), async (req
   }
 });
 
+/**
+ * GET /api/drivers/requests
+ * Pending delivery requests broadcast to the authenticated driver.
+ */
+router.get('/requests', requireAuth, requireRole('driver'), async (req, res, next) => {
+  try {
+    const authReq = req as AuthRequest;
+    const driverProfile = await getDriverProfile(authReq);
+
+    const { data, error } = await authReq.serviceRole
+      .from('delivery_requests')
+      .select(
+        'id, status, created_at, expires_at, order_id, orders!delivery_requests_order_id_fkey(id, status, subtotal, delivery_fee, total_amount, delivery_address, restaurant_id, restaurants(name, address, latitude, longitude))',
+      )
+      .eq('driver_id', driverProfile.id)
+      .eq('status', 'pending')
+      .order('created_at');
+
+    if (error) {
+      throw new AppError(400, 'Failed to load requests', { code: 'REQUESTS_QUERY_FAILED', details: error.message });
+    }
+    res.json(data ?? []);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/drivers/requests/:requestId/accept
+ * Atomically claims the request and assigns the order to this driver.
+ */
+router.post('/requests/:requestId/accept', requireAuth, requireRole('driver'), async (req, res, next) => {
+  try {
+    const authReq = req as AuthRequest;
+    const driverProfile = await getDriverProfile(authReq);
+
+    if (!driverProfile.is_available) {
+      throw new AppError(403, 'You must be online to accept deliveries', { code: 'DRIVER_OFFLINE' });
+    }
+
+    // 1. Claim the request (atomic on status + driver ownership).
+    const { data: claimed, error: claimErr } = await authReq.serviceRole
+      .from('delivery_requests')
+      .update({ status: 'accepted' })
+      .eq('id', req.params.requestId)
+      .eq('driver_id', driverProfile.id)
+      .eq('status', 'pending')
+      .select('order_id')
+      .single();
+
+    if (claimErr || !claimed) {
+      throw new AppError(409, 'Request is no longer available', { code: 'REQUEST_UNAVAILABLE', details: claimErr?.message });
+    }
+    const orderId = (claimed as { order_id: string }).order_id;
+
+    // 2. Assign the order (atomic: only if still driverless).
+    const { data: order, error: assignErr } = await authReq.serviceRole
+      .from('orders')
+      .update({ driver_id: driverProfile.id, status: 'driver_assigned' })
+      .eq('id', orderId)
+      .is('driver_id', null)
+      .in('status', ['finding_driver', 'ready_for_pickup'])
+      .select('id, status, driver_id')
+      .single();
+
+    if (assignErr || !order) {
+      // Roll the claim back so another driver can be matched.
+      await authReq.serviceRole.from('delivery_requests').update({ status: 'pending' }).eq('id', req.params.requestId);
+      throw new AppError(409, 'Order is no longer available', { code: 'ORDER_UNAVAILABLE', details: assignErr?.message });
+    }
+
+    // 3. Expire any other pending requests for this order.
+    await authReq.serviceRole
+      .from('delivery_requests')
+      .update({ status: 'expired' })
+      .eq('order_id', orderId)
+      .eq('status', 'pending');
+
+    res.json(order);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/drivers/requests/:requestId/reject
+ * Rejects a request; the matcher re-offers the order on the next pass.
+ */
+router.post('/requests/:requestId/reject', requireAuth, requireRole('driver'), async (req, res, next) => {
+  try {
+    const authReq = req as AuthRequest;
+    const driverProfile = await getDriverProfile(authReq);
+
+    const { data, error } = await authReq.serviceRole
+      .from('delivery_requests')
+      .update({ status: 'rejected' })
+      .eq('id', req.params.requestId)
+      .eq('driver_id', driverProfile.id)
+      .eq('status', 'pending')
+      .select('id, status')
+      .single();
+
+    if (error || !data) {
+      throw new AppError(409, 'Request not found or already handled', { code: 'REQUEST_NOT_FOUND', details: error?.message });
+    }
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

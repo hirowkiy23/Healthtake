@@ -93,6 +93,25 @@ struct DeliveryOrder: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+/// A delivery request broadcast to a driver by the automatic matcher.
+struct DeliveryRequest: Codable, Identifiable, Hashable, Sendable {
+    let id: UUID
+    let status: String
+    let createdAt: Date
+    let expiresAt: Date
+    let orderId: UUID
+    let orders: DeliveryOrder?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case status
+        case createdAt = "created_at"
+        case expiresAt = "expires_at"
+        case orderId = "order_id"
+        case orders
+    }
+}
+
 /// The full order lifecycle used by the backend.
 enum OrderStatus: String, Codable, CaseIterable, Sendable {
     case pendingPayment = "pending_payment"

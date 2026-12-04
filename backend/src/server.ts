@@ -14,6 +14,7 @@ import ordersRouter from './routes/orders.js';
 import driversRouter from './routes/drivers.js';
 import paymentsRouter from './routes/payments.js';
 import adminRouter from './routes/admin.js';
+import { matchPendingOrders } from './services/matching.js';
 
 const env = loadEnv();
 const app = express();
@@ -76,6 +77,15 @@ app.use('/api/admin', adminRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+// Automatic driver matching — periodically broadcast ready orders to the
+// nearest available driver and expire/retry stale requests.
+const MATCH_INTERVAL_MS = 15_000;
+setInterval(() => {
+  void matchPendingOrders().catch((err) => {
+    console.warn('[matching]', err instanceof Error ? err.message : err);
+  });
+}, MATCH_INTERVAL_MS);
 
 app.listen(env.port, () => {
   console.log(`[server] Healthtake backend listening on http://localhost:${env.port} (${env.nodeEnv})`);

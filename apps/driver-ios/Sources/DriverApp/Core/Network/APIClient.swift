@@ -164,4 +164,22 @@ final class APIClient {
         let request = try await makeRequest(path: "/api/drivers/deliveries/history")
         return try await perform(request, as: [DeliveryOrder].self)
     }
+
+    /// GET /api/drivers/requests — pending delivery requests for this driver.
+    func deliveryRequests() async throws -> [DeliveryRequest] {
+        let request = try await makeRequest(path: "/api/drivers/requests")
+        return try await perform(request, as: [DeliveryRequest].self)
+    }
+
+    /// POST /api/drivers/requests/:id/accept — accept and get the order assigned.
+    func acceptRequest(requestId: UUID) async throws -> DeliveryOrder {
+        let request = try await makeRequest(path: "/api/drivers/requests/\(requestId.uuidString)/accept", method: "POST")
+        return try await perform(request, as: DeliveryOrder.self)
+    }
+
+    /// POST /api/drivers/requests/:id/reject — decline the request.
+    func rejectRequest(requestId: UUID) async throws -> DeliveryRequest {
+        let request = try await makeRequest(path: "/api/drivers/requests/\(requestId.uuidString)/reject", method: "POST")
+        return try await perform(request, as: DeliveryRequest.self)
+    }
 }

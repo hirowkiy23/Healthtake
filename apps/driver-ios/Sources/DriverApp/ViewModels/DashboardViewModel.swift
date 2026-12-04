@@ -7,6 +7,7 @@ import SwiftUI
 final class DashboardViewModel: ObservableObject {
     @Published private(set) var me: DriverMeResponse?
     @Published private(set) var availableDeliveries: [DeliveryOrder] = []
+    @Published private(set) var incomingRequests: [DeliveryRequest] = []
     @Published private(set) var activeDeliveries: [DeliveryOrder] = []
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
@@ -25,7 +26,7 @@ final class DashboardViewModel: ObservableObject {
         defer { isLoading = false }
         do {
             me = try await AuthService.shared.validateDriverRole()
-            availableDeliveries = try await APIClient.shared.availableDeliveries()
+            incomingRequests = try await APIClient.shared.deliveryRequests()
             activeDeliveries = try await APIClient.shared.activeDeliveries()
             errorMessage = nil
         } catch {
@@ -50,11 +51,31 @@ final class DashboardViewModel: ObservableObject {
                 me = current
             }
             if online {
-                availableDeliveries = try await APIClient.shared.availableDeliveries()
+                incomingRequests = try await APIClient.shared.deliveryRequests()
             } else {
-                availableDeliveries = []
+                incomingRequests = []
             }
             errorMessage = nil
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    func accept(_ request: DeliveryRequest) async -> Bool {
+        do {
+            _ = try await APIClient.shared.acceptRequest(requestId: request.id)
+            await load()
+            return true
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return false
+        }
+    }
+
+    func reject(_ request: DeliveryRequest) async {
+        do {
+            _ = try await APIClient.shared.rejectRequest(requestId: request.id)
+            incomingRequests = try await APIClient.shared.deliveryRequests()
         } catch {
             errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }
