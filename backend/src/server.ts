@@ -14,6 +14,7 @@ import ordersRouter from './routes/orders.js';
 import driversRouter from './routes/drivers.js';
 import paymentsRouter from './routes/payments.js';
 import adminRouter from './routes/admin.js';
+import reviewsRouter from './routes/reviews.js';
 import { matchPendingOrders } from './services/matching.js';
 
 const env = loadEnv();
@@ -74,6 +75,7 @@ app.use('/api/orders', ordersRouter);
 app.use('/api/drivers', driversRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api', reviewsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -133,6 +133,25 @@ struct DriverLocation: Codable, Sendable {
     }
 }
 
+/// A customer's post-delivery review.
+struct Review: Codable, Identifiable, Sendable {
+    let id: UUID
+    let orderId: UUID
+    let restaurantRating: Int
+    let driverRating: Int?
+    let comment: String?
+    let createdAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case orderId = "order_id"
+        case restaurantRating = "restaurant_rating"
+        case driverRating = "driver_rating"
+        case comment
+        case createdAt = "created_at"
+    }
+}
+
 /// Domain model matching the `public.order_status_history` table.
 struct OrderStatusHistory: Codable, Identifiable, Hashable, Sendable {
     let id: UUID

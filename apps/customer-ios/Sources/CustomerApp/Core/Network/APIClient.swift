@@ -177,6 +177,25 @@ final class APIClient {
         return try SupabaseJSON.decoder.decode(DriverLocation.self, from: data)
     }
 
+    /// POST /api/orders/:id/review — rate the restaurant (and driver) after
+    /// a delivered order.
+    func submitReview(orderId: UUID, restaurantRating: Int, driverRating: Int?, comment: String?) async throws -> Review {
+        struct Payload: Encodable {
+            let restaurantRating: Int
+            let driverRating: Int?
+            let comment: String?
+
+            enum CodingKeys: String, CodingKey {
+                case restaurantRating = "restaurant_rating"
+                case driverRating = "driver_rating"
+                case comment
+            }
+        }
+        let body = try SupabaseJSON.encoder.encode(Payload(restaurantRating: restaurantRating, driverRating: driverRating, comment: comment))
+        let request = try await makeRequest(path: "/api/orders/\(orderId.uuidString)/review", method: "POST", body: body, authenticated: true)
+        return try await perform(request, as: Review.self)
+    }
+
     /// POST /api/orders — trusted order creation. Sends only IDs + quantities +
     /// address; the backend computes authoritative pricing inside a database
     /// transaction and returns `{ order_id }`.

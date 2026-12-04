@@ -87,6 +87,7 @@ struct OrdersView: View {
 struct OrderTrackingView: View {
     let orderId: UUID
     @StateObject private var viewModel = OrderTrackingViewModel()
+    @State private var showReview = false
 
     var body: some View {
         ScrollView {
@@ -97,6 +98,9 @@ struct OrderTrackingView: View {
                         driverTrackingSection(order)
                     }
                     timeline(order.status)
+                    if order.status == .delivered {
+                        reviewButton(order)
+                    }
                 } else {
                     ProgressView("Loading order…")
                 }
@@ -114,6 +118,24 @@ struct OrderTrackingView: View {
             viewModel.observeOrder(id: orderId)
         }
         .onDisappear { viewModel.stopObserving() }
+        .sheet(isPresented: $showReview) {
+            if let order = viewModel.selectedOrder {
+                ReviewView(orderId: order.id, hasDriver: order.driverId != nil)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func reviewButton(_ order: Order) -> some View {
+        Button {
+            showReview = true
+        } label: {
+            Label("Rate your order", systemImage: "star")
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Color(red: 0.18, green: 0.49, blue: 0.20))
     }
 
     private func orderSummary(_ order: Order) -> some View {
