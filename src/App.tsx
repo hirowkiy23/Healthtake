@@ -2,16 +2,13 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { AppProvider } from '@/context/AppContext';
 import { AccountPage } from '@/pages/AccountPage';
-import { AdminPromotionsPage } from '@/pages/AdminPromotionsPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { BrowsePage } from '@/pages/BrowsePage';
 import { BuildMealPage } from '@/pages/BuildMealPage';
 import { CartPage } from '@/pages/CartPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { CustomerHomePage } from '@/pages/CustomerHomePage';
-import { DriverDashboardPage } from '@/pages/DriverDashboardPage';
 import { OrdersPage } from '@/pages/OrdersPage';
-import { PartnerDashboardPage } from '@/pages/PartnerDashboardPage';
 import { RestaurantDetailPage } from '@/pages/RestaurantDetailPage';
 import { SplashPage } from '@/pages/SplashPage';
 import { WelcomePage } from '@/pages/WelcomePage';
@@ -38,13 +35,6 @@ export default function App() {
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:orderId" element={<OrdersPage />} />
                 <Route path="/account" element={<AccountPage />} />
-                <Route path="/partner" element={<PartnerDashboardPage />} />
-                <Route
-                  path="/restaurant"
-                  element={<Navigate to="/partner" replace />}
-                />
-                <Route path="/driver" element={<DriverDashboardPage />} />
-                <Route path="/admin" element={<AdminPromotionsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>
