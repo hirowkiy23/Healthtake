@@ -11,10 +11,6 @@ Thumbs.db
 !.vscode/extensions.json
 supabase/.temp/
 
-# iOS apps are built with XcodeGen/SwiftPM outside Vercel; their .build/
-# artifacts are large and excluded from the repo.
-apps/
-
 # Supabase local config and branches are machine-specific.
 supabase/config.jsonc
 supabase/.branches/
