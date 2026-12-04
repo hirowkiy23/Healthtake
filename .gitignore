@@ -11,12 +11,10 @@ Thumbs.db
 !.vscode/extensions.json
 supabase/.temp/
 
-# Local-only delivery platform (not part of the Vercel web deploy)
+# iOS apps are built with XcodeGen/SwiftPM outside Vercel; their .build/
+# artifacts are large and excluded from the repo.
 apps/
-backend/
-packages/
+
+# Supabase local config and branches are machine-specific.
 supabase/config.jsonc
-supabase/migrations/
-supabase/seed.sql
-supabase/tests/
 supabase/.branches/

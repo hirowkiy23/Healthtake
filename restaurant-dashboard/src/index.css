@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/*
+ * Healthtake Restaurant Dashboard — design tokens.
+ *
+ * Primitives are named by hue/role; components reference the semantic tokens
+ * (bg-brand-solid, text-ink-muted, …) below, never raw palette hex values.
+ *
+ * Brand ramp (held hue, green):
+ *   #2f8f5b  — anchor / large fills & icons (do NOT pair with white text; 4.04:1)
+ *   #28754b  — solid fill: white text passes AA (5.62:1)
+ *   #1e5e3a  — hover / darkest text
+ *   #e8f3ec  — subtle tinted surface
+ *   #cfe3d6  — badge tint
+ */
+@theme {
+  --font-sans:
+    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand: #2f8f5b;
+  --color-brand-solid: #28754b;
+  --color-brand-strong: #1e5e3a;
+  --color-brand-subtle: #e8f3ec;
+  --color-brand-muted: #cfe3d6;
+
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #6b6b6b;
+  --color-ink-faint: #9a9a9a;
+  --color-line: #e5e5e5;
+  --color-surface: #fafafa;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Visible, consistent keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Tactile press feedback — a physical push on action. */
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
