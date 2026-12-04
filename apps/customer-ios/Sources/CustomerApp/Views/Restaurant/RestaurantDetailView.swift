@@ -3,8 +3,8 @@ import SwiftUI
 struct RestaurantDetailView: View {
     let restaurantId: UUID
     @StateObject private var viewModel = RestaurantViewModel()
-    @StateObject private var cartViewModel = CartViewModel()
     @EnvironmentObject private var cart: CartService
+    @State private var conflictItem: MenuItem?
 
     var body: some View {
         ScrollView {
@@ -36,12 +36,17 @@ struct RestaurantDetailView: View {
         .alert(
             "Start a new cart?",
             isPresented: Binding(
-                get: { cartViewModel.pendingConflictItem != nil },
-                set: { if !$0 { cartViewModel.cancelReplaceCart() } }
+                get: { conflictItem != nil },
+                set: { if !$0 { conflictItem = nil } }
             )
         ) {
-            Button("Clear cart & add", role: .destructive) { cartViewModel.confirmReplaceCart() }
-            Button("Cancel", role: .cancel) { cartViewModel.cancelReplaceCart() }
+            Button("Clear cart & add", role: .destructive) {
+                if let item = conflictItem {
+                    cart.replaceCart(with: item, quantity: 1)
+                    conflictItem = nil
+                }
+            }
+            Button("Cancel", role: .cancel) { conflictItem = nil }
         } message: {
             Text("Your cart contains items from another restaurant. Adding this item will clear the existing cart.")
         }
@@ -78,9 +83,18 @@ struct RestaurantDetailView: View {
         LazyVStack(spacing: 12) {
             ForEach(viewModel.availableMenuItems) { item in
                 MenuItemCard(item: item) {
-                    cartViewModel.add(item)
+                    add(item)
                 }
             }
+        }
+    }
+
+    /// Adds to the shared cart. If the cart already holds items from another
+    /// restaurant, the conflicting item is parked for user confirmation.
+    private func add(_ item: MenuItem) {
+        let result = cart.add(item)
+        if case .requiresConfirmation = result {
+            conflictItem = item
         }
     }
 }
