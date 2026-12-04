@@ -3,11 +3,20 @@
 export type UserRole = 'customer' | 'driver' | 'restaurant_owner' | 'admin';
 
 export type OrderStatus =
+  | 'pending_payment'
   | 'pending'
   | 'accepted'
   | 'preparing'
   | 'ready_for_pickup'
+  | 'finding_driver'
+  | 'driver_assigned'
+  | 'arrived_at_restaurant'
   | 'picked_up'
+  | 'on_the_way'
+  | 'arrived'
+  | 'delivery_failed'
+  | 'refund_pending'
+  | 'refunded'
   | 'delivered'
   | 'rejected'
   | 'cancelled';

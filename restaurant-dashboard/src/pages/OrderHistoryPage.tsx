@@ -9,6 +9,9 @@ const FILTERS = [
   { value: 'delivered', label: 'Delivered' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'delivery_failed', label: 'Delivery Failed' },
+  { value: 'refund_pending', label: 'Refund Pending' },
+  { value: 'refunded', label: 'Refunded' },
 ] as const;
 
 export function OrderHistoryPage() {
@@ -17,7 +20,7 @@ export function OrderHistoryPage() {
   const [query, setQuery] = useState('');
 
   const history = useMemo(
-    () => orders.filter((o) => ['delivered', 'rejected', 'cancelled'].includes(o.status)),
+    () => orders.filter((o) => ['delivered', 'rejected', 'cancelled', 'delivery_failed', 'refund_pending', 'refunded'].includes(o.status)),
     [orders],
   );
 

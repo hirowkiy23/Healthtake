@@ -6,21 +6,26 @@ import { formatDateTime, formatIdr } from '../utils/format';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
+  { value: 'pending_payment', label: 'Pending payment' },
   { value: 'pending', label: 'New' },
-  { value: 'accepted', label: 'Accepted' },
+  { value: 'accepted', label: 'Confirmed' },
   { value: 'preparing', label: 'Preparing' },
   { value: 'ready_for_pickup', label: 'Ready' },
   { value: 'finding_driver', label: 'Finding driver' },
   { value: 'driver_assigned', label: 'Assigned' },
+  { value: 'arrived_at_restaurant', label: 'At restaurant' },
   { value: 'picked_up', label: 'Picked up' },
   { value: 'on_the_way', label: 'On the way' },
   { value: 'arrived', label: 'Arrived' },
+  { value: 'delivery_failed', label: 'Delivery failed' },
+  { value: 'refund_pending', label: 'Refund pending' },
+  { value: 'refunded', label: 'Refunded' },
   { value: 'delivered', label: 'Delivered' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
-const CANCELABLE = ['pending', 'accepted', 'preparing', 'ready_for_pickup', 'finding_driver', 'driver_assigned'];
+const CANCELABLE = ['pending', 'accepted', 'preparing', 'ready_for_pickup', 'finding_driver', 'driver_assigned', 'arrived_at_restaurant'];
 
 export function OrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);

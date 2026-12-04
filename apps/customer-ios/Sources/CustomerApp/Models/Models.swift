@@ -134,24 +134,42 @@ struct OrderStatusHistory: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-/// The 8-status order lifecycle used by the backend (Sprint 1 schema).
+/// The full order lifecycle used by the backend.
 enum OrderStatus: String, Codable, CaseIterable, Sendable {
+    case pendingPayment = "pending_payment"
     case pending
     case accepted
     case preparing
     case readyForPickup = "ready_for_pickup"
+    case findingDriver = "finding_driver"
+    case driverAssigned = "driver_assigned"
+    case arrivedAtRestaurant = "arrived_at_restaurant"
     case pickedUp = "picked_up"
+    case onTheWay = "on_the_way"
+    case arrived
+    case deliveryFailed = "delivery_failed"
+    case refundPending = "refund_pending"
+    case refunded
     case delivered
     case rejected
     case cancelled
 
     var displayName: String {
         switch self {
+        case .pendingPayment: return "Pending Payment"
         case .pending: return "Order Placed"
-        case .accepted: return "Restaurant Accepted"
+        case .accepted: return "Restaurant Confirmed"
         case .preparing: return "Preparing Your Food"
         case .readyForPickup: return "Ready for Pickup"
+        case .findingDriver: return "Finding a Driver"
+        case .driverAssigned: return "Driver Assigned"
+        case .arrivedAtRestaurant: return "Driver at Restaurant"
         case .pickedUp: return "Driver Picked Up"
+        case .onTheWay: return "On the Way"
+        case .arrived: return "Driver Arrived"
+        case .deliveryFailed: return "Delivery Failed"
+        case .refundPending: return "Refund Pending"
+        case .refunded: return "Refunded"
         case .delivered: return "Delivered"
         case .rejected: return "Rejected"
         case .cancelled: return "Cancelled"
@@ -159,12 +177,12 @@ enum OrderStatus: String, Codable, CaseIterable, Sendable {
     }
 
     var isTerminal: Bool {
-        self == .delivered || self == .rejected || self == .cancelled
+        [.delivered, .rejected, .cancelled, .deliveryFailed, .refunded].contains(self)
     }
 
     /// The ordered progression for the tracking timeline.
     static var trackingFlow: [OrderStatus] {
-        [.pending, .accepted, .preparing, .readyForPickup, .pickedUp, .delivered]
+        [.pending, .accepted, .preparing, .readyForPickup, .driverAssigned, .pickedUp, .onTheWay, .arrived, .delivered]
     }
 }
 

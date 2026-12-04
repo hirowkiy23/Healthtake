@@ -93,27 +93,49 @@ struct DeliveryOrder: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-/// The eight statuses of the order lifecycle.
+/// The full order lifecycle used by the backend.
 enum OrderStatus: String, Codable, CaseIterable, Sendable {
+    case pendingPayment = "pending_payment"
     case pending
     case accepted
     case preparing
     case readyForPickup = "ready_for_pickup"
+    case findingDriver = "finding_driver"
+    case driverAssigned = "driver_assigned"
+    case arrivedAtRestaurant = "arrived_at_restaurant"
     case pickedUp = "picked_up"
+    case onTheWay = "on_the_way"
+    case arrived
+    case deliveryFailed = "delivery_failed"
+    case refundPending = "refund_pending"
+    case refunded
     case delivered
     case rejected
     case cancelled
 
     var displayName: String {
         switch self {
+        case .pendingPayment: return "Pending Payment"
         case .pending: return "Pending"
-        case .accepted: return "Accepted"
+        case .accepted: return "Confirmed"
         case .preparing: return "Preparing"
         case .readyForPickup: return "Ready for Pickup"
+        case .findingDriver: return "Finding Driver"
+        case .driverAssigned: return "Driver Assigned"
+        case .arrivedAtRestaurant: return "At Restaurant"
         case .pickedUp: return "Picked Up"
+        case .onTheWay: return "On the Way"
+        case .arrived: return "Arrived at Customer"
+        case .deliveryFailed: return "Delivery Failed"
+        case .refundPending: return "Refund Pending"
+        case .refunded: return "Refunded"
         case .delivered: return "Delivered"
         case .rejected: return "Rejected"
         case .cancelled: return "Cancelled"
         }
+    }
+
+    var isTerminal: Bool {
+        [.delivered, .rejected, .cancelled, .deliveryFailed, .refunded].contains(self)
     }
 }

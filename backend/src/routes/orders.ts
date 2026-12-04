@@ -107,15 +107,20 @@ router.patch(
   '/:id/status',
   requireAuth,
   requireRole('customer', 'restaurant_owner', 'driver'),
-  validateBody(z.object({ status: z.enum(['pending', 'accepted', 'preparing', 'ready_for_pickup', 'picked_up', 'delivered', 'rejected', 'cancelled']) })),
+  validateBody(z.object({ status: z.enum(['pending_payment', 'pending', 'accepted', 'preparing', 'ready_for_pickup', 'finding_driver', 'driver_assigned', 'arrived_at_restaurant', 'picked_up', 'on_the_way', 'arrived', 'delivery_failed', 'refund_pending', 'refunded', 'delivered', 'rejected', 'cancelled']), rejection_reason: z.string().max(500).optional() })),
   async (req, res, next) => {
     try {
       const { supabase, user } = req as AuthRequest;
-      const payload = (req as unknown as { validatedBody: { status: string } }).validatedBody;
+      const payload = (req as unknown as { validatedBody: { status: string; rejection_reason?: string } }).validatedBody;
+
+      const update: Record<string, unknown> = { status: payload.status };
+      if (payload.status === 'rejected' && payload.rejection_reason) {
+        update.rejection_reason = payload.rejection_reason;
+      }
 
       const { data, error } = await supabase
         .from('orders')
-        .update({ status: payload.status })
+        .update(update)
         .eq('id', req.params.id)
         .setHeader('Authorization', `Bearer ${user?.accessToken}`)
         .select()

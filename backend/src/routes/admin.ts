@@ -264,15 +264,20 @@ router.patch('/orders/:id/assign-driver', validateBody(assignDriverSchema), asyn
 
 const adminOrderStatusSchema = z.object({
   status: z.enum([
+    'pending_payment',
     'pending',
     'accepted',
     'preparing',
     'ready_for_pickup',
     'finding_driver',
     'driver_assigned',
+    'arrived_at_restaurant',
     'picked_up',
     'on_the_way',
     'arrived',
+    'delivery_failed',
+    'refund_pending',
+    'refunded',
     'delivered',
     'rejected',
     'cancelled',

@@ -79,11 +79,20 @@ export function SecondaryButton({
 }
 
 const STATUS_STYLES: Record<OrderStatus, { label: string; className: string }> = {
+  pending_payment: { label: 'Pending Payment', className: 'bg-purple-100 text-purple-700' },
   pending: { label: 'New', className: 'bg-orange-100 text-orange-700' },
-  accepted: { label: 'Accepted', className: 'bg-blue-100 text-blue-700' },
+  accepted: { label: 'Confirmed', className: 'bg-blue-100 text-blue-700' },
   preparing: { label: 'Preparing', className: 'bg-amber-100 text-amber-700' },
   ready_for_pickup: { label: 'Ready for Pickup', className: 'bg-brand-muted text-brand-strong' },
+  finding_driver: { label: 'Finding Driver', className: 'bg-orange-100 text-orange-700' },
+  driver_assigned: { label: 'Driver Assigned', className: 'bg-blue-100 text-blue-700' },
+  arrived_at_restaurant: { label: 'Driver at Restaurant', className: 'bg-cyan-100 text-cyan-700' },
   picked_up: { label: 'Picked Up', className: 'bg-teal-100 text-teal-700' },
+  on_the_way: { label: 'On the Way', className: 'bg-indigo-100 text-indigo-700' },
+  arrived: { label: 'Arrived at Customer', className: 'bg-cyan-100 text-cyan-700' },
+  delivery_failed: { label: 'Delivery Failed', className: 'bg-red-100 text-red-700' },
+  refund_pending: { label: 'Refund Pending', className: 'bg-amber-100 text-amber-700' },
+  refunded: { label: 'Refunded', className: 'bg-neutral-200 text-neutral-600' },
   delivered: { label: 'Delivered', className: 'bg-neutral-200 text-neutral-600' },
   rejected: { label: 'Rejected', className: 'bg-red-100 text-red-700' },
   cancelled: { label: 'Cancelled', className: 'bg-red-100 text-red-700' },

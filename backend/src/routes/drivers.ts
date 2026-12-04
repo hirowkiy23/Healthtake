@@ -215,7 +215,7 @@ router.get('/deliveries/active', requireAuth, requireRole('driver'), async (req,
         'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(name, address, latitude, longitude)',
       )
       .eq('driver_id', driverProfile.id)
-      .in('status', ['ready_for_pickup', 'picked_up'])
+      .in('status', ['ready_for_pickup', 'driver_assigned', 'arrived_at_restaurant', 'picked_up', 'on_the_way', 'arrived'])
       .order('created_at');
 
     if (error) {
@@ -250,10 +250,10 @@ router.post('/deliveries/:orderId/accept', requireAuth, requireRole('driver'), a
 
     const { data, error } = await authReq.serviceRole
       .from('orders')
-      .update({ driver_id: driverProfile.id })
+      .update({ driver_id: driverProfile.id, status: 'driver_assigned' })
       .eq('id', req.params.orderId)
       .is('driver_id', null)
-      .eq('status', 'ready_for_pickup')
+      .in('status', ['ready_for_pickup', 'finding_driver'])
       .select('id, status, driver_id')
       .single();
 
@@ -285,7 +285,7 @@ router.post('/deliveries/:orderId/pickup', requireAuth, requireRole('driver'), a
       .update({ status: 'picked_up' })
       .eq('id', req.params.orderId)
       .eq('driver_id', driverProfile.id)
-      .eq('status', 'ready_for_pickup')
+      .in('status', ['driver_assigned', 'arrived_at_restaurant', 'ready_for_pickup'])
       .select('id, status, driver_id, updated_at')
       .single();
 
@@ -317,7 +317,7 @@ router.post('/deliveries/:orderId/complete', requireAuth, requireRole('driver'),
       .update({ status: 'delivered' })
       .eq('id', req.params.orderId)
       .eq('driver_id', driverProfile.id)
-      .eq('status', 'picked_up')
+      .in('status', ['arrived', 'picked_up'])
       .select('id, status, driver_id, updated_at')
       .single();
 
@@ -349,7 +349,7 @@ router.get('/deliveries/history', requireAuth, requireRole('driver'), async (req
         'id, status, subtotal, delivery_fee, total_amount, delivery_address, created_at, updated_at, restaurants(name, address)',
       )
       .eq('driver_id', driverProfile.id)
-      .in('status', ['delivered', 'rejected', 'cancelled'])
+      .in('status', ['delivered', 'rejected', 'cancelled', 'delivery_failed', 'refunded'])
       .order('created_at', { ascending: false });
 
     if (error) {
