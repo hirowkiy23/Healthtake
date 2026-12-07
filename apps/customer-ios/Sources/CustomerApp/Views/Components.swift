@@ -7,18 +7,27 @@ struct RemoteFoodImage: View {
     var cornerRadius: CGFloat = 16
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
-                image
-                    .resizable()
-                    .scaledToFill()
-            case .failure:
+        Group {
+            // No URL means there is nothing to load — show the static
+            // placeholder rather than an `AsyncImage` stuck in `.empty`
+            // (which would spin indefinitely).
+            if url == nil {
                 placeholder
-            case .empty:
-                ProgressView()
-            @unknown default:
-                placeholder
+            } else {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        placeholder
+                    case .empty:
+                        ProgressView()
+                    @unknown default:
+                        placeholder
+                    }
+                }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

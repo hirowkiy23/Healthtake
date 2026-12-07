@@ -25,22 +25,33 @@ struct MainTabView: View {
 
     var body: some View {
         content
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 8) {
-                    if cart.count > 0, selection != .cart {
-                        cartBar
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                    BrandTabBar(selection: $selection, cartCount: cart.count)
-                }
-                .padding(.top, 6)
-                .background(.clear)
-                .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
+            // The rail is 96pt tall including its safe-area spacing. Reserve
+            // that below the content so a scroll view can never render under
+            // it — `safeAreaInset` inside a `NavigationStack` is swallowed by
+            // the navigation container, so the inset is applied here where it
+            // actually reaches the scrolling region.
+            .padding(.bottom, 96)
+            .overlay(alignment: .bottom) { rail }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    private var rail: some View {
+        VStack(spacing: 8) {
+            if cart.count > 0, selection != .cart {
+                cartBar
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            BrandTabBar(selection: $selection, cartCount: cart.count)
+        }
+        .padding(.top, 6)
+        .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
     }
 
     @ViewBuilder
     private var content: some View {
+        // The bottom inset is applied to the screen inside the
+        // NavigationStack — attaching it outside would let the navigation
+        // container swallow it and content would scroll under the rail.
         switch selection {
         case .home:
             NavigationStack { HomeView() }
