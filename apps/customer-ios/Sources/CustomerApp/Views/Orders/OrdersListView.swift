@@ -43,7 +43,7 @@ struct OrdersListView: View {
                     }
                 }
             }
-            .padding(.bottom, 100)
+            .padding(.bottom, 24)
         }
         .background(Brand.surface)
         .refreshable { await viewModel.loadOrders() }

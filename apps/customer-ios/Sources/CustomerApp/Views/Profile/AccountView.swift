@@ -23,7 +23,7 @@ struct AccountView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
-            .padding(.bottom, 104)
+            .padding(.bottom, 28)
         }
         .background(Color(hex: 0xF2F2F4))
         .refreshable { await viewModel.load() }

@@ -19,7 +19,7 @@ struct HomeView: View {
                 categoryRow
                 restaurantSection
             }
-            .padding(.bottom, 100)
+            .padding(.bottom, 24)
         }
         .background(Brand.surface)
         .refreshable { await viewModel.load() }
