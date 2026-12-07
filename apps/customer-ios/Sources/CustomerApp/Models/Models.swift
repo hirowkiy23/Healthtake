@@ -101,6 +101,18 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
     let createdAt: Date
     let updatedAt: Date
 
+    /// Optional nested joins — present when the API embeds the restaurant or
+    /// the order line items, absent otherwise.
+    let restaurants: OrderRestaurantRef?
+    let orderItems: [OrderItemRef]?
+
+    /// Display name for the restaurant, falling back gracefully when the API
+    /// does not embed the relation.
+    var restaurantName: String? { restaurants?.name }
+
+    /// Number of line items, used by the order-history summary line.
+    var itemCount: Int { orderItems?.count ?? 0 }
+
     enum CodingKeys: String, CodingKey {
         case id
         case customerId = "customer_id"
@@ -116,7 +128,20 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
         case etaMinutes = "eta_minutes"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case restaurants
+        case orderItems = "order_items"
     }
+}
+
+/// Minimal restaurant projection embedded in an order payload.
+struct OrderRestaurantRef: Codable, Hashable, Sendable {
+    let name: String
+}
+
+/// Minimal order-item projection used to count lines.
+struct OrderItemRef: Codable, Hashable, Sendable {
+    let id: UUID
+    let quantity: Int
 }
 
 /// The assigned driver's live location, returned by

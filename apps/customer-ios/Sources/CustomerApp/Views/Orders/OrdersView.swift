@@ -1,89 +1,12 @@
 import SwiftUI
 import MapKit
 
-struct OrdersView: View {
-    @StateObject private var viewModel = OrderTrackingViewModel()
-
-    var body: some View {
-        List {
-            if viewModel.activeOrders.isEmpty {
-                Section("Active") {
-                    Text("No active orders")
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                Section("Active") {
-                    ForEach(viewModel.activeOrders) { order in
-                        orderRow(order)
-                    }
-                }
-            }
-
-            if !viewModel.completedOrders.isEmpty {
-                Section("Past") {
-                    ForEach(viewModel.completedOrders) { order in
-                        orderRow(order)
-                    }
-                }
-            }
-        }
-        .navigationTitle("Orders")
-        .overlay {
-            if viewModel.isLoading {
-                ProgressView()
-            } else if viewModel.orders.isEmpty {
-                EmptyStateView(
-                    title: "No orders yet",
-                    systemImage: "bag",
-                    message: "Your order history will appear here."
-                )
-            }
-        }
-        .refreshable { await viewModel.loadOrders() }
-        .task { await viewModel.loadOrders() }
-    }
-
-    private func orderRow(_ order: Order) -> some View {
-        NavigationLink {
-            OrderTrackingView(orderId: order.id)
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(order.id.uuidString.prefix(8).uppercased())
-                        .font(.caption.bold())
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    StatusPill(text: order.status.displayName, color: statusColor(order.status))
-                }
-                Text(order.deliveryAddress)
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .foregroundStyle(.secondary)
-                HStack {
-                    Text(order.createdAt.shortFormatted)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                    Spacer()
-                    Text(order.totalAmount.idrFormatted)
-                        .font(.subheadline.bold())
-                }
-            }
-            .padding(.vertical, 4)
-        }
-    }
-
-    private func statusColor(_ status: OrderStatus) -> Color {
-        switch status {
-        case .delivered:
-            return Color(red: 0.18, green: 0.49, blue: 0.20)
-        case .rejected, .cancelled:
-            return .red
-        default:
-            return .blue
-        }
-    }
-}
-
+/// Order tracking — the detailed view reached from the Orders tab.
+///
+/// This screen has no board design, so it keeps its existing structure and
+/// behavior (live driver map, ETA, status timeline, review entry) while using
+/// the shared brand tokens for color and type so it sits coherently beside
+/// the redesigned screens.
 struct OrderTrackingView: View {
     let orderId: UUID
     @StateObject private var viewModel = OrderTrackingViewModel()
@@ -91,7 +14,7 @@ struct OrderTrackingView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 if let order = viewModel.selectedOrder {
                     orderSummary(order)
                     if isTrackingDriver(order.status) {
@@ -103,14 +26,17 @@ struct OrderTrackingView: View {
                     }
                 } else {
                     ProgressView("Loading order…")
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 60)
                 }
 
                 if let error = viewModel.errorMessage {
                     ErrorBanner(message: error)
                 }
             }
-            .padding(16)
+            .padding(Brand.screenPadding)
         }
+        .background(Brand.canvas)
         .navigationTitle("Track Order")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -131,35 +57,39 @@ struct OrderTrackingView: View {
             showReview = true
         } label: {
             Label("Rate your order", systemImage: "star")
+                .font(.system(size: 14, weight: .semibold))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
+                .frame(height: 50)
+                .foregroundStyle(.white)
+                .background(Brand.green, in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Color(red: 0.18, green: 0.49, blue: 0.20))
+        .buttonStyle(PressableStyle())
     }
 
     private func orderSummary(_ order: Order) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Order #\(order.id.uuidString.prefix(8).uppercased())")
-                .font(.headline)
+                .font(.brandHeading)
+                .foregroundStyle(Brand.ink)
             Text(order.deliveryAddress)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.brandBody)
+                .foregroundStyle(Brand.inkMuted)
             HStack {
                 Text(order.createdAt.mediumFormatted)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .font(.brandMeta)
+                    .foregroundStyle(Brand.inkSubtle)
                 Spacer()
                 Text(order.totalAmount.idrFormatted)
-                    .font(.headline)
-                    .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+                    .font(.brandHeading)
+                    .foregroundStyle(Brand.greenDeep)
             }
-            Text("Live status: \(order.status.displayName)")
-                .font(.subheadline.bold())
+            Text(order.status.displayName)
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(statusColor(order.status))
         }
         .padding(14)
-        .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
     }
 
     private func isTrackingDriver(_ status: OrderStatus) -> Bool {
@@ -186,28 +116,29 @@ struct OrderTrackingView: View {
                     MapAnnotation(coordinate: pin.coordinate) {
                         Image(systemName: "bicycle.circle.fill")
                             .font(.title)
-                            .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+                            .foregroundStyle(Brand.green)
                     }
                 }
                 .frame(height: 180)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
             } else {
                 HStack {
                     ProgressView()
                     Text("Waiting for driver location…")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.brandMeta)
+                        .foregroundStyle(Brand.inkMuted)
                 }
             }
 
             if let eta = order.etaMinutes, eta > 0 {
                 Label("Estimated arrival: ~\(eta) min", systemImage: "clock")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Color(red: 0.18, green: 0.49, blue: 0.20))
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Brand.greenDeep)
             }
         }
         .padding(14)
-        .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
     }
 
     private func timeline(_ currentStatus: OrderStatus) -> some View {
@@ -221,7 +152,8 @@ struct OrderTrackingView: View {
             }
         }
         .padding(14)
-        .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
     }
 
     private func timelineRow(step: OrderStatus, isReached: Bool) -> some View {
@@ -229,16 +161,16 @@ struct OrderTrackingView: View {
             VStack(spacing: 0) {
                 Image(systemName: isReached ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isReached ? Color(red: 0.18, green: 0.49, blue: 0.20) : .secondary)
+                    .foregroundStyle(isReached ? Brand.green : Brand.inkSubtle)
                 if step != OrderStatus.trackingFlow.last && step != .rejected && step != .cancelled {
                     Rectangle()
-                        .fill(isReached ? Color(red: 0.18, green: 0.49, blue: 0.20) : Color.gray.opacity(0.3))
+                        .fill(isReached ? Brand.green : Brand.line)
                         .frame(width: 2, height: 26)
                 }
             }
             Text(step.displayName)
-                .font(.subheadline)
-                .foregroundStyle(isReached ? .primary : .secondary)
+                .font(.brandBody)
+                .foregroundStyle(isReached ? Brand.ink : Brand.inkMuted)
             Spacer()
         }
     }
@@ -252,11 +184,11 @@ struct OrderTrackingView: View {
     private func statusColor(_ status: OrderStatus) -> Color {
         switch status {
         case .delivered:
-            return Color(red: 0.18, green: 0.49, blue: 0.20)
+            return Brand.green
         case .rejected, .cancelled:
-            return .red
+            return Brand.danger
         default:
-            return .blue
+            return Brand.ink
         }
     }
 }

@@ -1,65 +1,82 @@
 import SwiftUI
 
+/// Root navigation for signed-in users. Uses the board's five-tab rail
+/// (Home · Browse · Carts · Orders · Accounts) rendered by `BrandTabBar`,
+/// with the persistent cart shortcut floating above it.
 struct MainTabView: View {
     @EnvironmentObject private var cart: CartService
-
-    var body: some View {
-        TabView {
-            NavigationStack {
-                HomeView()
-            }
-            .tabItem { Label("Home", systemImage: "house.fill") }
-
-            NavigationStack {
-                OrdersView()
-            }
-            .tabItem { Label("Orders", systemImage: "list.bullet.rectangle") }
-
-            NavigationStack {
-                ProfileView()
-            }
-            .tabItem { Label("Profile", systemImage: "person.crop.circle") }
-        }
-        .overlay(alignment: .bottom) {
-            if cart.count > 0 {
-                CartBar(count: cart.count, total: cart.estimatedTotal)
+    @State private var selection: AppTab = {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-startTab"), i + 1 < args.count {
+            switch args[i + 1].lowercased() {
+            case "browse": return .browse
+            case "cart": return .cart
+            case "orders": return .orders
+            case "account": return .account
+            default: return .home
             }
         }
-    }
-}
-
-/// Persistent cart shortcut shown above the tab bar when the cart has items.
-private struct CartBar: View {
-    let count: Int
-    let total: Decimal
-
+        #endif
+        return .home
+    }()
     @State private var showingCart = false
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            Group {
+                switch selection {
+                case .home:
+                    NavigationStack { HomeView() }
+                case .browse:
+                    NavigationStack { BrowseView() }
+                case .cart:
+                    NavigationStack { CartView() }
+                case .orders:
+                    NavigationStack { OrdersListView() }
+                case .account:
+                    NavigationStack { AccountView() }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            VStack(spacing: 8) {
+                if cart.count > 0, selection != .cart {
+                    cartBar
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                BrandTabBar(selection: $selection, cartCount: cart.count)
+            }
+            .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    private var cartBar: some View {
         Button {
             showingCart = true
         } label: {
-            HStack {
+            HStack(spacing: 10) {
                 Image(systemName: "cart.fill")
-                Text("\(count) item\(count == 1 ? "" : "s")")
+                    .font(.system(size: 14))
+                Text("\(cart.count) item\(cart.count == 1 ? "" : "s")")
+                    .font(.system(size: 13, weight: .medium))
                 Spacer()
-                Text(total.idrFormatted)
-                    .fontWeight(.bold)
+                Text(cart.estimatedTotal.idrFormatted)
+                    .font(.system(size: 13, weight: .bold))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 12, weight: .semibold))
             }
-            .font(.subheadline)
             .foregroundStyle(.white)
             .padding(.horizontal, 18)
-            .padding(.vertical, 13)
-            .background(
-                Color(red: 0.18, green: 0.49, blue: 0.20),
-                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-            )
-            .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
+            .frame(height: 50)
+            .background(Brand.green, in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
+            .shadow(color: Brand.greenDeep.opacity(0.28), radius: 12, y: 5)
             .padding(.horizontal, 16)
-            .padding(.bottom, 4)
         }
+        .buttonStyle(PressableStyle())
         .sheet(isPresented: $showingCart) {
-            CartView()
+            NavigationStack { CartView() }
         }
     }
 }
