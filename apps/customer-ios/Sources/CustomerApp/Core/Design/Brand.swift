@@ -58,6 +58,10 @@ enum Brand {
     /// Destructive / rejected.
     static let danger = Color(hex: 0xD64545)
 
+    /// "Baru" (new) badge fill on the Account rows — measured `#00890C`
+    /// from the board, a deeper green than the brand accent.
+    static let badgeGreen = Color(hex: 0x00890C)
+
     // MARK: - Radii
 
     /// Bottom-sheet and hero surfaces.

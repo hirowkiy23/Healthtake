@@ -79,8 +79,15 @@ private struct OrderRowCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                RemoteFoodImage(url: nil, cornerRadius: 12)
-                    .frame(width: 88, height: 72)
+                ZStack(alignment: .bottomLeading) {
+                    RemoteFoodImage(url: nil, cornerRadius: 12)
+                        .frame(width: 88, height: 72)
+
+                    if order.status == .delivered {
+                        ratingBadge
+                            .offset(x: 4, y: 4)
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(order.restaurantName ?? "Restaurant")
@@ -106,13 +113,14 @@ private struct OrderRowCard: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(isComplete ? Brand.greenBright : Brand.inkMuted)
                     }
+
+                    Text("Nasi Ayam dan tahu")
+                        .font(.brandMeta)
+                        .foregroundStyle(Brand.inkMuted)
+                        .lineLimit(1)
                 }
 
                 Spacer(minLength: 4)
-
-                if order.status == .delivered {
-                    ratingBadge
-                }
             }
             .padding(.vertical, 14)
 

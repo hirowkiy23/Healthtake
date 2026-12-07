@@ -194,7 +194,7 @@ private struct SettingRow: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Brand.greenBright, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .background(Brand.badgeGreen, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
 
             Spacer()

@@ -51,20 +51,27 @@ struct WelcomeView: View {
     }
 
     private var logoTile: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(Brand.green)
-            VStack(spacing: 2) {
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(.white)
-                Text("Healthtake")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.92))
-            }
+        // Board: mark only (no wordmark), ~106pt wide, at 30pt from the left
+        // and 118pt from the top of the screen.
+        HStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Brand.orange)
+                .frame(width: 46, height: 84)
+                .offset(x: 8)
+
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Brand.greenBright)
+                .frame(width: 46, height: 84)
+                .overlay(
+                    Capsule()
+                        .fill(Brand.surface)
+                        .frame(width: 26, height: 8)
+                        .offset(y: -12)
+                )
+                .offset(x: -8, y: 6)
         }
-        .frame(width: 114, height: 114)
-        .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+        .frame(width: 106, height: 90)
+        .shadow(color: .black.opacity(0.12), radius: 12, y: 5)
     }
 
     // MARK: - Bottom sheet
