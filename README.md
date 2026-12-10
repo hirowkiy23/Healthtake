@@ -63,57 +63,40 @@ Inspired by GrabFood and GoFood, **Healthtake** exclusively connects customers w
 
 ## Tech Stack
 
-- **Frontend:** React 19, TypeScript, Vite, React Router
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
-- **Icons:** Lucide React
-- **Backend / Realtime / Auth:** Supabase (`@supabase/supabase-js` + Postgres schema & RLS in [`supabase/schema.sql`](supabase/schema.sql))
+- **Mobile Apps (Customer & Driver):** Swift 6, SwiftUI (iOS 16+ / iOS 26 Liquid Glass), `supabase-swift`
+- **Web Dashboards (Restaurant & Admin):** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide React
+- **Backend API:** Node.js, Express, TypeScript, Zod
+- **Database / Realtime / Auth / Storage:** Supabase (PostgreSQL, Row Level Security, Realtime, Storage)
 
 ## Project Structure
 
 ```text
 Healthtake/
-├── docs/
-│   └── SPEC.md                  # Full product specification
-├── supabase/
-│   └── schema.sql               # Postgres tables, enums, RLS policies & realtime
-├── src/
-│   ├── constants/
-│   │   └── serviceArea.ts       # UMN coordinates, 2 km radius, categories, status labels
-│   ├── data/
-│   │   └── sampleData.ts        # Sample restaurants & menu items (non-commercial demo data)
-│   ├── lib/
-│   │   └── supabase.ts          # Safe Supabase client initialization
-│   ├── types/
-│   │   └── domain.ts            # Shared TypeScript domain types
-│   ├── App.tsx                  # Starter shell with Customer, Partner & Driver views
-│   ├── index.css                # Tailwind v4 + Healthtake theme tokens
-│   └── main.tsx                 # React entry point
-├── .env.example
-├── index.html
-├── package.json
-└── vite.config.ts
+├── apps/
+│   ├── customer-ios/            # Native SwiftUI Customer iOS app
+│   └── driver-ios/              # Native SwiftUI Driver iOS app
+├── backend/                     # Node.js + Express REST API & driver matcher
+├── restaurant-dashboard/        # React web dashboard for restaurant partners
+├── admin-dashboard/             # React web dashboard for platform admins
+├── supabase/                    # PostgreSQL migrations, RLS policies, RPCs & seeds
+└── docs/                        # Product & design specifications
 ```
 
 ## Getting Started
 
-1. **Install dependencies**
+1. **Backend API (`http://localhost:3000`)**
    ```bash
-   npm install
-   ```
-
-2. **Configure Supabase (optional for local UI preview)**
-   ```bash
+   cd backend
    cp .env.example .env
-   ```
-   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then execute [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor. Without `.env`, the starter runs in local sample-data mode.
-
-3. **Run the development server**
-   ```bash
+   npm install
    npm run dev
    ```
 
-4. **Typecheck and build**
+2. **Restaurant Dashboard (`http://localhost:5174`) & Admin Dashboard (`http://localhost:5175`)**
    ```bash
-   npm run typecheck
-   npm run build
+   npm --prefix restaurant-dashboard install && npm --prefix restaurant-dashboard run dev
+   npm --prefix admin-dashboard install && npm --prefix admin-dashboard run dev
    ```
+
+3. **iOS Apps (Customer & Driver)**
+   Open `apps/customer-ios/CustomerApp.xcodeproj` or `apps/driver-ios/DriverApp.xcodeproj` in Xcode and run on an iOS Simulator.
