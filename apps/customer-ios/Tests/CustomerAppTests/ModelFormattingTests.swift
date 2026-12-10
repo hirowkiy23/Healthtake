@@ -36,6 +36,39 @@ final class OrderStatusTests: XCTestCase {
             [.pending, .accepted, .preparing, .readyForPickup, .driverAssigned, .pickedUp, .onTheWay, .arrived, .delivered]
         )
     }
+
+    func testTimelineStepsForPendingOrderOnlyActivatesFirstStepWithoutActiveConnector() {
+        let steps = OrderStatus.timelineSteps(for: .pending)
+        XCTAssertEqual(steps.count, OrderStatus.trackingFlow.count)
+        XCTAssertTrue(steps[0].isReached)
+        XCTAssertTrue(steps[0].isCurrent)
+        XCTAssertTrue(steps[0].hasConnectorBelow)
+        XCTAssertFalse(steps[0].isConnectorActive)
+        XCTAssertFalse(steps[1].isReached)
+        XCTAssertFalse(steps.last?.hasConnectorBelow ?? true)
+    }
+
+    func testTimelineStepsConnectsCompletedMilestonesAndMapsIntermediateStatuses() {
+        let steps = OrderStatus.timelineSteps(for: .findingDriver)
+        let readyIndex = 3 // .readyForPickup
+        for index in 0 ... readyIndex {
+            XCTAssertTrue(steps[index].isReached)
+        }
+        XCTAssertTrue(steps[0].isConnectorActive)
+        XCTAssertTrue(steps[2].isConnectorActive)
+        XCTAssertFalse(steps[readyIndex].isConnectorActive)
+        XCTAssertTrue(steps[readyIndex].isCurrent)
+        XCTAssertFalse(steps[readyIndex + 1].isReached)
+    }
+
+    func testTimelineStepsAppendsCancelledTerminalRowWithConnectorFromPreviousRow() {
+        let steps = OrderStatus.timelineSteps(for: .cancelled)
+        XCTAssertEqual(steps.count, OrderStatus.trackingFlow.count + 1)
+        XCTAssertTrue(steps[steps.count - 2].hasConnectorBelow)
+        XCTAssertEqual(steps.last?.status, .cancelled)
+        XCTAssertTrue(steps.last?.isFailure ?? false)
+        XCTAssertFalse(steps.last?.hasConnectorBelow ?? true)
+    }
 }
 
 final class RestaurantFilterTests: XCTestCase {
@@ -69,5 +102,33 @@ final class RestaurantFilterTests: XCTestCase {
         let other = makeRestaurant(name: "Green Spoon")
         let result = RestaurantService.shared.filter([matching, other], query: "grill")
         XCTAssertEqual(result.map(\.id), [matching.id])
+    }
+}
+
+final class NavigationTabTests: XCTestCase {
+    func testInitialTabParsesStartTabArgumentCaseInsensitively() {
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab", "browse"]), .browse)
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab", "CART"]), .cart)
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab", "Orders"]), .orders)
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab", "account"]), .account)
+    }
+
+    func testInitialTabFallsBackToHomeOnMissingOrUnknownArguments() {
+        XCTAssertEqual(AppTab.initial(arguments: ["App"]), .home)
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab"]), .home)
+        XCTAssertEqual(AppTab.initial(arguments: ["App", "-startTab", "unknown"]), .home)
+    }
+
+    func testCartAccessoryVisibilityDependsOnSelectionAndCount() {
+        XCTAssertFalse(AppTab.shouldShowCartAccessory(selection: .home, cartCount: 0))
+        XCTAssertTrue(AppTab.shouldShowCartAccessory(selection: .home, cartCount: 2))
+        XCTAssertTrue(AppTab.shouldShowCartAccessory(selection: .browse, cartCount: 1))
+        XCTAssertFalse(AppTab.shouldShowCartAccessory(selection: .cart, cartCount: 3))
+    }
+
+    func testBadgeCountOnlyShowsPositiveCountsOnCartTab() {
+        XCTAssertEqual(AppTab.cart.badgeCount(cartCount: 0), 0)
+        XCTAssertEqual(AppTab.cart.badgeCount(cartCount: 4), 4)
+        XCTAssertEqual(AppTab.home.badgeCount(cartCount: 4), 0)
     }
 }

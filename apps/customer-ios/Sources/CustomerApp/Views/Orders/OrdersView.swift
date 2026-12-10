@@ -142,43 +142,63 @@ struct OrderTrackingView: View {
     }
 
     private func timeline(_ currentStatus: OrderStatus) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(OrderStatus.trackingFlow, id: \.self) { step in
-                timelineRow(step: step, isReached: Self.reached(step, current: currentStatus))
-            }
-
-            if currentStatus == .rejected || currentStatus == .cancelled {
-                timelineRow(step: currentStatus, isReached: true)
+        let steps = OrderStatus.timelineSteps(for: currentStatus)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(steps) { item in
+                timelineRow(item)
             }
         }
-        .padding(14)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
     }
 
-    private func timelineRow(step: OrderStatus, isReached: Bool) -> some View {
-        HStack(spacing: 12) {
+    private func timelineRow(_ item: OrderTimelineStep) -> some View {
+        let indicatorSize: CGFloat = 24
+        return HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
-                Image(systemName: isReached ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isReached ? Brand.green : Brand.inkSubtle)
-                if step != OrderStatus.trackingFlow.last && step != .rejected && step != .cancelled {
+                Image(systemName: timelineIconName(for: item))
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(timelineIconColor(for: item))
+                    .frame(width: indicatorSize, height: indicatorSize)
+
+                if item.hasConnectorBelow {
                     Rectangle()
-                        .fill(isReached ? Brand.green : Brand.line)
-                        .frame(width: 2, height: 26)
+                        .fill(item.isConnectorActive ? Brand.green : Brand.line)
+                        .frame(width: 2, height: 22)
                 }
             }
-            Text(step.displayName)
-                .font(.brandBody)
-                .foregroundStyle(isReached ? Brand.ink : Brand.inkMuted)
-            Spacer()
+            .frame(width: indicatorSize)
+
+            Text(item.status.displayName)
+                .font(.system(size: 14, weight: item.isCurrent ? .semibold : .regular))
+                .foregroundStyle(timelineLabelColor(for: item))
+                .frame(minHeight: indicatorSize, alignment: .center)
+
+            Spacer(minLength: 0)
         }
     }
 
-    private static func reached(_ step: OrderStatus, current: OrderStatus) -> Bool {
-        guard let currentIndex = OrderStatus.trackingFlow.firstIndex(of: current) else { return false }
-        guard let stepIndex = OrderStatus.trackingFlow.firstIndex(of: step) else { return false }
-        return stepIndex <= currentIndex
+    private func timelineIconName(for item: OrderTimelineStep) -> String {
+        if item.isFailure {
+            return "xmark.circle.fill"
+        }
+        return item.isReached ? "checkmark.circle.fill" : "circle"
+    }
+
+    private func timelineIconColor(for item: OrderTimelineStep) -> Color {
+        if item.isFailure {
+            return Brand.danger
+        }
+        return item.isReached ? Brand.green : Brand.inkSubtle
+    }
+
+    private func timelineLabelColor(for item: OrderTimelineStep) -> Color {
+        if item.isFailure {
+            return Brand.danger
+        }
+        return item.isReached ? Brand.ink : Brand.inkMuted
     }
 
     private func statusColor(_ status: OrderStatus) -> Color {

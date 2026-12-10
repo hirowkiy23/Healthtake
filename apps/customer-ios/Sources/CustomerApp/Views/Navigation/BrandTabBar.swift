@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The five destinations in the Figma tab bar (`Tab Bar`, node 3:707).
-enum AppTab: Int, CaseIterable, Identifiable {
+/// The five root destinations in the Customer iOS tab bar.
+enum AppTab: Int, CaseIterable, Identifiable, Hashable {
     case home, browse, cart, orders, account
 
     var id: Int { rawValue }
@@ -35,76 +35,101 @@ enum AppTab: Int, CaseIterable, Identifiable {
         case .account: return "person.fill"
         }
     }
+
+    /// Resolves the initial tab from process launch arguments (`-startTab <name>`).
+    static func initial(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppTab {
+        guard let index = arguments.firstIndex(of: "-startTab"),
+              index + 1 < arguments.count
+        else {
+            return .home
+        }
+        switch arguments[index + 1].lowercased() {
+        case "home": return .home
+        case "browse": return .browse
+        case "cart", "carts": return .cart
+        case "orders", "order": return .orders
+        case "account", "accounts": return .account
+        default: return .home
+        }
+    }
+
+    /// Whether the floating cart summary pill should appear above the tab bar.
+    static func shouldShowCartAccessory(selection: AppTab, cartCount: Int) -> Bool {
+        cartCount > 0 && selection != .cart
+    }
+
+    /// Badge count for a tab item (`0` hides the native iOS tab badge).
+    func badgeCount(cartCount: Int) -> Int {
+        self == .cart && cartCount > 0 ? cartCount : 0
+    }
 }
 
-/// Bottom navigation matching the board: a light rounded rail with five
-/// items, where the selected item gets a filled grey circle behind a white
-/// icon while the rest sit plain black on the rail.
-struct BrandTabBar: View {
-    @Binding var selection: AppTab
-    /// Number of items in the cart, shown as a badge on the Carts tab.
-    var cartCount: Int = 0
+/// Floating cart summary accessory displayed directly above the native tab bar
+/// when the customer has items in their cart outside the Carts tab.
+///
+/// Uses native iOS 26 Liquid Glass (`.glassEffect`) when available and falls
+/// back to `.ultraThinMaterial` on earlier iOS releases.
+struct CartAccessoryBar: View {
+    let itemCount: Int
+    let formattedTotal: String
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { tab in
-                Button {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                        selection = tab
-                    }
-                } label: {
-                    itemView(tab)
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
-            }
+        Button(action: action) {
+            content
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color(hex: 0xE7E7E7))
-        )
-        .padding(.horizontal, 12)
-        .padding(.bottom, 4)
+        .buttonStyle(PressableStyle())
     }
 
     @ViewBuilder
-    private func itemView(_ tab: AppTab) -> some View {
-        let isSelected = selection == tab
-        VStack(spacing: 4) {
+    private var content: some View {
+        let label = HStack(spacing: 10) {
             ZStack {
-                if isSelected {
-                    Circle()
-                        .fill(Color(hex: 0x848484))
-                        .frame(width: 40, height: 40)
-                }
-                Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                    .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(isSelected ? Brand.surface : Brand.ink)
-                    .overlay(alignment: .topTrailing) {
-                        if tab == .cart, cartCount > 0 {
-                            Text("\(cartCount)")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 4)
-                                .frame(minWidth: 15, minHeight: 15)
-                                .background(Brand.orange, in: Capsule())
-                                .offset(x: 9, y: -6)
-                        }
-                    }
+                Circle()
+                    .fill(Brand.green)
+                    .frame(width: 30, height: 30)
+                Image(systemName: "cart.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
             }
-            .frame(width: 40, height: 40)
 
-            // The label always sits below the icon. Hidden for the selected
-            // tab in the board's design, otherwise black on the rail.
-            Text(tab.title)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .opacity(isSelected ? 0 : 1)
-                .frame(height: 12)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(itemCount) item\(itemCount == 1 ? "" : "s") in cart")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Brand.ink)
+                Text("Tap to review & checkout")
+                    .font(.system(size: 11, weight: .regular))
+                    .foregroundStyle(Brand.inkMuted)
+            }
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 6) {
+                Text(formattedTotal)
+                    .font(.system(size: 13, weight: .bold))
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Brand.green, in: Capsule())
         }
-        .padding(.vertical, 2)
-        .contentShape(Rectangle())
+        .padding(.leading, 10)
+        .padding(.trailing, 10)
+        .frame(height: 50)
+
+        if #available(iOS 26.0, *) {
+            label
+                .glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            label
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(Color.white.opacity(0.55), lineWidth: 0.75)
+                )
+                .shadow(color: Color.black.opacity(0.12), radius: 12, y: 4)
+        }
     }
 }

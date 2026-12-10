@@ -181,7 +181,7 @@ router.get('/deliveries/available', requireAuth, requireRole('driver'), async (r
     const { data, error } = await authReq.serviceRole
       .from('orders')
       .select(
-        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(name, address, latitude, longitude)',
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
       )
       .eq('status', 'ready_for_pickup')
       .is('driver_id', null)
@@ -212,7 +212,7 @@ router.get('/deliveries/active', requireAuth, requireRole('driver'), async (req,
     const { data, error } = await authReq.serviceRole
       .from('orders')
       .select(
-        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(name, address, latitude, longitude)',
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
       )
       .eq('driver_id', driverProfile.id)
       .in('status', ['ready_for_pickup', 'driver_assigned', 'arrived_at_restaurant', 'picked_up', 'on_the_way', 'arrived'])
@@ -346,7 +346,7 @@ router.get('/deliveries/history', requireAuth, requireRole('driver'), async (req
     const { data, error } = await authReq.serviceRole
       .from('orders')
       .select(
-        'id, status, subtotal, delivery_fee, total_amount, delivery_address, created_at, updated_at, restaurants(name, address)',
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, created_at, updated_at, restaurants(id, name, address, latitude, longitude)',
       )
       .eq('driver_id', driverProfile.id)
       .in('status', ['delivered', 'rejected', 'cancelled', 'delivery_failed', 'refunded'])
@@ -377,7 +377,7 @@ router.get('/requests', requireAuth, requireRole('driver'), async (req, res, nex
     const { data, error } = await authReq.serviceRole
       .from('delivery_requests')
       .select(
-        'id, status, created_at, expires_at, order_id, orders!delivery_requests_order_id_fkey(id, status, subtotal, delivery_fee, total_amount, delivery_address, restaurant_id, restaurants(name, address, latitude, longitude))',
+        'id, status, created_at, expires_at, order_id, orders!delivery_requests_order_id_fkey(id, status, subtotal, delivery_fee, total_amount, delivery_address, restaurant_id, restaurants(id, name, address, latitude, longitude))',
       )
       .eq('driver_id', driverProfile.id)
       .eq('status', 'pending')

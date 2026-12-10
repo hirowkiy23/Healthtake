@@ -94,23 +94,27 @@ struct DashboardView: View {
                     .frame(maxWidth: .infinity)
             } else if let error = viewModel.errorMessage {
                 ErrorBanner(message: error)
-            } else if viewModel.availableDeliveries.isEmpty {
+            } else if viewModel.incomingRequests.isEmpty {
                 EmptyStateView(
                     title: "No available requests",
                     systemImage: "tray",
                     message: viewModel.isOnline
-                        ? "New ready-for-pickup orders will appear here."
+                        ? "New delivery requests will appear here."
                         : "Go online to see delivery requests."
                 )
             } else {
-                ForEach(viewModel.availableDeliveries) { order in
-                    AvailableRequestCard(order: order) {
-                        Task {
-                            if await delivery.accept(order.id) {
-                                await viewModel.load()
+                ForEach(viewModel.incomingRequests) { request in
+                    AvailableRequestCard(
+                        request: request,
+                        onAccept: {
+                            Task {
+                                _ = await viewModel.accept(request)
                             }
+                        },
+                        onReject: {
+                            Task { await viewModel.reject(request) }
                         }
-                    }
+                    )
                 }
             }
         }
@@ -118,32 +122,42 @@ struct DashboardView: View {
 }
 
 private struct AvailableRequestCard: View {
-    let order: DeliveryOrder
+    let request: DeliveryRequest
     let onAccept: () -> Void
+    let onReject: () -> Void
+
+    private var order: DeliveryOrder? { request.orders }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Order #\(order.id.uuidString.prefix(8).uppercased())")
+                Text("Order #\(request.orderId.uuidString.prefix(8).uppercased())")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
-                StatusPill(text: order.status.displayName, color: .blue)
+                StatusPill(text: order?.status.displayName ?? "Ready", color: .blue)
             }
-            Text(order.restaurants?.name ?? "Restaurant")
+            Text(order?.restaurants?.name ?? "Restaurant")
                 .font(.subheadline.bold())
-            if let address = order.restaurants?.address {
+            if let address = order?.restaurants?.address {
                 Label(address, systemImage: "mappin.and.ellipse")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Label(order.deliveryAddress, systemImage: "house")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if let deliveryAddress = order?.deliveryAddress {
+                Label(deliveryAddress, systemImage: "house")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             HStack {
-                Text(order.totalAmount.idrFormatted)
-                    .font(.subheadline.bold())
+                if let total = order?.totalAmount {
+                    Text(total.idrFormatted)
+                        .font(.subheadline.bold())
+                }
                 Spacer()
+                Button("Reject", action: onReject)
+                    .buttonStyle(.bordered)
+                    .tint(.red)
                 Button("Accept Delivery", action: onAccept)
                     .buttonStyle(.borderedProminent)
                     .tint(Color(red: 0.18, green: 0.49, blue: 0.20))

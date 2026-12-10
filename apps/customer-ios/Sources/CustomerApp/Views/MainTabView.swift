@@ -1,93 +1,71 @@
 import SwiftUI
 
-/// Root navigation for signed-in users. Uses the board's five-tab rail
-/// (Home · Browse · Carts · Orders · Accounts) rendered by `BrandTabBar`.
+/// Root navigation for signed-in users using SwiftUI's native `TabView`.
 ///
-/// The rail is attached with `safeAreaInset`, so every tab's scroll view gets
-/// its content inset above the bar instead of being covered by it.
+/// On iOS 26+, SwiftUI automatically renders Apple's native Liquid Glass
+/// floating tab bar with scroll-under refraction and fluid lens physics; on
+/// iOS 16–25 it renders the native translucent system tab bar.
 struct MainTabView: View {
     @EnvironmentObject private var cart: CartService
     @State private var selection: AppTab = {
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-startTab"), i + 1 < args.count {
-            switch args[i + 1].lowercased() {
-            case "browse": return .browse
-            case "cart": return .cart
-            case "orders": return .orders
-            case "account": return .account
-            default: return .home
-            }
-        }
-        #endif
+        return AppTab.initial()
+        #else
         return .home
+        #endif
     }()
 
     var body: some View {
-        content
-            // The rail is 96pt tall including its safe-area spacing. Reserve
-            // that below the content so a scroll view can never render under
-            // it — `safeAreaInset` inside a `NavigationStack` is swallowed by
-            // the navigation container, so the inset is applied here where it
-            // actually reaches the scrolling region.
-            .padding(.bottom, 96)
-            .overlay(alignment: .bottom) { rail }
-            .ignoresSafeArea(.keyboard, edges: .bottom)
-    }
-
-    private var rail: some View {
-        VStack(spacing: 8) {
-            if cart.count > 0, selection != .cart {
-                cartBar
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+        TabView(selection: $selection) {
+            tabContent(for: .home) {
+                HomeView()
             }
-            BrandTabBar(selection: $selection, cartCount: cart.count)
+
+            tabContent(for: .browse) {
+                BrowseView()
+            }
+
+            tabContent(for: .cart) {
+                CartView()
+            }
+
+            tabContent(for: .orders) {
+                OrdersListView()
+            }
+
+            tabContent(for: .account) {
+                AccountView()
+            }
         }
-        .padding(.top, 6)
-        .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
+        .tint(Brand.green)
     }
 
     @ViewBuilder
-    private var content: some View {
-        // The bottom inset is applied to the screen inside the
-        // NavigationStack — attaching it outside would let the navigation
-        // container swallow it and content would scroll under the rail.
-        switch selection {
-        case .home:
-            NavigationStack { HomeView() }
-        case .browse:
-            NavigationStack { BrowseView() }
-        case .cart:
-            NavigationStack { CartView() }
-        case .orders:
-            NavigationStack { OrdersListView() }
-        case .account:
-            NavigationStack { AccountView() }
+    private func tabContent<Content: View>(
+        for tab: AppTab,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        NavigationStack {
+            content()
         }
-    }
-
-    private var cartBar: some View {
-        Button {
-            selection = .cart
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "cart.fill")
-                    .font(.system(size: 14))
-                Text("\(cart.count) item\(cart.count == 1 ? "" : "s")")
-                    .font(.system(size: 13, weight: .medium))
-                Spacer()
-                Text(cart.estimatedTotal.idrFormatted)
-                    .font(.system(size: 13, weight: .bold))
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 12, weight: .semibold))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if AppTab.shouldShowCartAccessory(selection: tab, cartCount: cart.count) {
+                CartAccessoryBar(
+                    itemCount: cart.count,
+                    formattedTotal: cart.estimatedTotal.idrFormatted
+                ) {
+                    selection = .cart
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 18)
-            .frame(height: 50)
-            .background(Brand.green, in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-            .shadow(color: Brand.greenDeep.opacity(0.28), radius: 12, y: 5)
-            .padding(.horizontal, 16)
         }
-        .buttonStyle(PressableStyle())
+        .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
+        .tabItem {
+            Label(tab.title, systemImage: tab.icon)
+        }
+        .tag(tab)
+        .badge(tab.badgeCount(cartCount: cart.count))
     }
 }

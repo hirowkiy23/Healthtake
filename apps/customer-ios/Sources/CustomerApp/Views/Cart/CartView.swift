@@ -2,28 +2,20 @@ import SwiftUI
 
 struct CartView: View {
     @EnvironmentObject private var cart: CartService
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if cart.isEmpty {
-                    EmptyStateView(
-                        title: "Your cart is empty",
-                        systemImage: "cart",
-                        message: "Add items from a restaurant to get started."
-                    )
-                } else {
-                    cartContent
-                }
-            }
-            .navigationTitle("Cart")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Close") { dismiss() }
-                }
+        Group {
+            if cart.isEmpty {
+                EmptyStateView(
+                    title: "Your cart is empty",
+                    systemImage: "cart",
+                    message: "Add items from a restaurant to get started."
+                )
+            } else {
+                cartContent
             }
         }
+        .navigationTitle("Cart")
     }
 
     private var cartContent: some View {

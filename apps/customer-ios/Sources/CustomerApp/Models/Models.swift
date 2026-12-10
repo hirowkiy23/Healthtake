@@ -244,6 +244,79 @@ enum OrderStatus: String, Codable, CaseIterable, Sendable {
     static var trackingFlow: [OrderStatus] {
         [.pending, .accepted, .preparing, .readyForPickup, .driverAssigned, .pickedUp, .onTheWay, .arrived, .delivered]
     }
+
+    /// Builds the display timeline for `currentStatus`, mapping intermediate
+    /// sub-states onto their enclosing milestone and appending failure states.
+    static func timelineSteps(for currentStatus: OrderStatus) -> [OrderTimelineStep] {
+        let failureStatuses: Set<OrderStatus> = [.rejected, .cancelled, .deliveryFailed, .refundPending, .refunded]
+        let isFailureOrder = failureStatuses.contains(currentStatus)
+
+        let effectiveMilestone: OrderStatus? = {
+            switch currentStatus {
+            case .pendingPayment:
+                return nil
+            case .findingDriver:
+                return .readyForPickup
+            case .arrivedAtRestaurant:
+                return .driverAssigned
+            default:
+                return trackingFlow.contains(currentStatus) ? currentStatus : nil
+            }
+        }()
+
+        let reachedIndex = effectiveMilestone.flatMap { trackingFlow.firstIndex(of: $0) }
+
+        var statuses = trackingFlow
+        if isFailureOrder {
+            statuses.append(currentStatus)
+        }
+
+        return statuses.enumerated().map { index, step in
+            let stepIsFailure = failureStatuses.contains(step)
+            let isReached: Bool
+            let isCurrent: Bool
+
+            if stepIsFailure {
+                isReached = true
+                isCurrent = true
+            } else if let reachedIndex {
+                isReached = index <= reachedIndex
+                isCurrent = index == reachedIndex && !isFailureOrder
+            } else {
+                isReached = false
+                isCurrent = false
+            }
+
+            let hasConnectorBelow = index < statuses.count - 1
+            let nextIsReached: Bool = {
+                guard hasConnectorBelow else { return false }
+                let nextStep = statuses[index + 1]
+                if failureStatuses.contains(nextStep) { return false }
+                guard let reachedIndex else { return false }
+                return (index + 1) <= reachedIndex
+            }()
+
+            return OrderTimelineStep(
+                status: step,
+                isReached: isReached,
+                isCurrent: isCurrent,
+                isFailure: stepIsFailure,
+                hasConnectorBelow: hasConnectorBelow,
+                isConnectorActive: isReached && nextIsReached
+            )
+        }
+    }
+}
+
+/// One rendered row in the order-tracking status timeline.
+struct OrderTimelineStep: Equatable, Identifiable, Sendable {
+    var id: OrderStatus { status }
+    let status: OrderStatus
+    let isReached: Bool
+    let isCurrent: Bool
+    let isFailure: Bool
+    let hasConnectorBelow: Bool
+    let isConnectorActive: Bool
 }
 
 /// Payment method currently supported by the checkout flow.
