@@ -55,7 +55,8 @@ struct RestaurantDetailView: View {
     private func header(for restaurant: Restaurant) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             RemoteFoodImage(
-                url: restaurant.imageUrl.flatMap(URL.init(string:)),
+                url: restaurant.resolvedImageURL,
+                fallbackTitle: restaurant.name,
                 cornerRadius: 18
             )
             .frame(height: 180)
@@ -106,7 +107,8 @@ private struct MenuItemCard: View {
     var body: some View {
         HStack(spacing: 12) {
             RemoteFoodImage(
-                url: item.imageUrl.flatMap(URL.init(string:)),
+                url: item.resolvedImageURL,
+                fallbackTitle: item.name,
                 cornerRadius: 12
             )
             .frame(width: 74, height: 74)

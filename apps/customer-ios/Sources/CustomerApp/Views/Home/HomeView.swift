@@ -207,8 +207,12 @@ private struct BoardRestaurantCard: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack(alignment: .topLeading) {
-                RemoteFoodImage(url: restaurant.imageUrl.flatMap(URL.init(string:)), cornerRadius: 12)
-                    .frame(width: 88, height: 76)
+                RemoteFoodImage(
+                    url: restaurant.resolvedImageURL,
+                    fallbackTitle: restaurant.name,
+                    cornerRadius: 12
+                )
+                .frame(width: 88, height: 76)
             }
 
             VStack(alignment: .leading, spacing: 5) {

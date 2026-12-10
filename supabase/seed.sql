@@ -33,7 +33,7 @@ begin
        'Home-cooked warteg plates with balanced portions: rice, lean protein, and fresh vegetables.',
        'Jl. Scientia Boulevard No. 12, Gading Serpong',
        -6.2564, 106.6184,
-       '/images/warteg-sehat.jpg',
+       'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80',
        true);
   end if;
 end $$;
@@ -59,7 +59,7 @@ begin
        'Charcoal-grilled chicken and fish bowls, high protein, no MSG, natural spices.',
        'Ruko Scientia Square Blok B No. 3, Gading Serpong',
        -6.2558, 106.6180,
-       '/images/dapur-bakar.jpg',
+       'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80',
        true);
   end if;
 end $$;
@@ -85,7 +85,7 @@ begin
        'Fresh salads, whole-food bowls, and low-sugar fruit drinks.',
        'Jl. Scientia Boulevard No. 8A, Gading Serpong',
        -6.2569, 106.6190,
-       '/images/fresh-salad.jpg',
+       'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
        true);
   end if;
 end $$;
@@ -99,25 +99,30 @@ declare
 begin
   select id into v_restaurant_id from public.restaurants where name = 'Warteg Sehat UMN';
   if v_restaurant_id is not null then
-    insert into public.menu_items (restaurant_id, name, description, price, is_available)
-    select v_restaurant_id, v.name, v.description, v.price, true
+    insert into public.menu_items (restaurant_id, name, description, price, image_url, is_available)
+    select v_restaurant_id, v.name, v.description, v.price, v.image_url, true
     from (values
       ('Nasi + Ayam Bakar + Sayur Asem',
        'Grilled chicken thigh, steamed rice, tamarind vegetable soup.',
-       28000::numeric(12,2)),
+       28000::numeric(12,2),
+       'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80'),
       ('Nasi + Telur Balado + Capcay',
        'Balado egg, steamed rice, stir-fried mixed vegetables.',
-       22000::numeric(12,2)),
+       22000::numeric(12,2),
+       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'),
       ('Nasi + Tempe Panggang + Tumis Kangkung',
        'Grilled tempeh, steamed rice, stir-fried water spinach.',
-       20000::numeric(12,2)),
+       20000::numeric(12,2),
+       'https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?auto=format&fit=crop&w=800&q=80'),
       ('Sop Ayam Kampung + Nasi Merah',
        'Free-range chicken soup with brown rice.',
-       26000::numeric(12,2)),
+       26000::numeric(12,2),
+       'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80'),
       ('Es Jeruk Tanpa Gula Tambahan',
        'Fresh squeezed orange, no added sugar.',
-       10000::numeric(12,2))
-    ) as v(name, description, price)
+       10000::numeric(12,2),
+       'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80')
+    ) as v(name, description, price, image_url)
     where not exists (
       select 1 from public.menu_items mi
       where mi.restaurant_id = v_restaurant_id and mi.name = v.name
@@ -133,22 +138,26 @@ declare
 begin
   select id into v_restaurant_id from public.restaurants where name = 'GrillFit Ayam Bakar';
   if v_restaurant_id is not null then
-    insert into public.menu_items (restaurant_id, name, description, price, is_available)
-    select v_restaurant_id, v.name, v.description, v.price, true
+    insert into public.menu_items (restaurant_id, name, description, price, image_url, is_available)
+    select v_restaurant_id, v.name, v.description, v.price, v.image_url, true
     from (values
       ('Ayam Bakar Madu Rice Bowl',
        'Honey-grilled chicken breast bowl with brown rice and broccoli.',
-       35000::numeric(12,2)),
+       35000::numeric(12,2),
+       'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80'),
       ('Dori Kukus Rice Bowl',
        'Steamed dory fillet with quinoa mix and sauteed beans.',
-       38000::numeric(12,2)),
+       38000::numeric(12,2),
+       'https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&w=800&q=80'),
       ('Kembung Bakar Rice Bowl',
        'Grilled mackerel with red rice and fresh vegetables.',
-       32000::numeric(12,2)),
+       32000::numeric(12,2),
+       'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80'),
       ('Tahu Pepes Rice Bowl',
        'Steamed spiced tofu parcel with rice and vegetables.',
-       25000::numeric(12,2))
-    ) as v(name, description, price)
+       25000::numeric(12,2),
+       'https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?auto=format&fit=crop&w=800&q=80')
+    ) as v(name, description, price, image_url)
     where not exists (
       select 1 from public.menu_items mi
       where mi.restaurant_id = v_restaurant_id and mi.name = v.name
@@ -164,22 +173,26 @@ declare
 begin
   select id into v_restaurant_id from public.restaurants where name = 'Green Spoon Salad Bar';
   if v_restaurant_id is not null then
-    insert into public.menu_items (restaurant_id, name, description, price, is_available)
-    select v_restaurant_id, v.name, v.description, v.price, true
+    insert into public.menu_items (restaurant_id, name, description, price, image_url, is_available)
+    select v_restaurant_id, v.name, v.description, v.price, v.image_url, true
     from (values
       ('Grilled Chicken Caesar Salad',
        'Romaine, grilled chicken, whole-wheat croutons, light dressing.',
-       30000::numeric(12,2)),
+       30000::numeric(12,2),
+       'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=800&q=80'),
       ('Tempeh Buddha Bowl',
        'Quinoa, tempeh, avocado, roasted vegetables, tahini drizzle.',
-       34000::numeric(12,2)),
+       34000::numeric(12,2),
+       'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=800&q=80'),
       ('Fresh Fruit Cup',
        'Seasonal cut fruit, no syrup.',
-       15000::numeric(12,2)),
+       15000::numeric(12,2),
+       'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=800&q=80'),
       ('Cold-Pressed Melon Mint Juice',
        'Melon and mint, no added sugar.',
-       18000::numeric(12,2))
-    ) as v(name, description, price)
+       18000::numeric(12,2),
+       'https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=800&q=80')
+    ) as v(name, description, price, image_url)
     where not exists (
       select 1 from public.menu_items mi
       where mi.restaurant_id = v_restaurant_id and mi.name = v.name

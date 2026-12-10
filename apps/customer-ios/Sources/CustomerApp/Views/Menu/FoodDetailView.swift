@@ -10,7 +10,8 @@ struct FoodDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 RemoteFoodImage(
-                    url: item.imageUrl.flatMap(URL.init(string:)),
+                    url: item.resolvedImageURL,
+                    fallbackTitle: item.name,
                     cornerRadius: 18
                 )
                 .frame(height: 220)

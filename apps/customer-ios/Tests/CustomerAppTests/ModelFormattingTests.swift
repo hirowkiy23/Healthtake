@@ -132,3 +132,85 @@ final class NavigationTabTests: XCTestCase {
         XCTAssertEqual(AppTab.home.badgeCount(cartCount: 4), 0)
     }
 }
+
+final class BrowseSheetDetentTests: XCTestCase {
+    func testHeightsAreStrictlyOrderedInStandardContainer() {
+        let container: CGFloat = 760
+        let collapsed = BrowseSheetDetent.collapsed.height(in: container)
+        let medium = BrowseSheetDetent.medium.height(in: container)
+        let expanded = BrowseSheetDetent.expanded.height(in: container)
+
+        XCTAssertLessThan(collapsed, medium)
+        XCTAssertLessThan(medium, expanded)
+        XCTAssertLessThanOrEqual(collapsed, 120)
+    }
+
+    func testClampedHeightStaysBetweenCollapsedAndExpanded() {
+        let container: CGFloat = 760
+        let minH = BrowseSheetDetent.collapsed.height(in: container)
+        let maxH = BrowseSheetDetent.expanded.height(in: container)
+
+        XCTAssertEqual(BrowseSheetDetent.clampedHeight(10, in: container), minH)
+        XCTAssertEqual(BrowseSheetDetent.clampedHeight(9999, in: container), maxH)
+        XCTAssertEqual(BrowseSheetDetent.clampedHeight(350, in: container), 350)
+    }
+
+    func testNearestSnapsToCollapsedWhenPulledDownAndExpandedWhenPulledUp() {
+        let container: CGFloat = 760
+        XCTAssertEqual(BrowseSheetDetent.nearest(for: 110, in: container), .collapsed)
+        XCTAssertEqual(BrowseSheetDetent.nearest(for: 350, in: container), .medium)
+        XCTAssertEqual(BrowseSheetDetent.nearest(for: 640, in: container), .expanded)
+    }
+}
+
+final class StockFoodImagesTests: XCTestCase {
+    func testPreservesValidHTTPSImageURL() {
+        let explicit = "https://example.com/custom-dish.jpg"
+        let resolved = StockFoodImages.url(explicit: explicit, title: "Ayam Bakar Madu Rice Bowl")
+        XCTAssertEqual(resolved.absoluteString, explicit)
+    }
+
+    func testFillsNilEmptyAndRelativePathsWithHTTPSStockPhotos() {
+        let fromNil = StockFoodImages.url(explicit: nil, title: "Grilled Chicken Caesar Salad")
+        let fromEmpty = StockFoodImages.url(explicit: "   ", title: "Fresh Fruit Cup")
+        let fromRelative = StockFoodImages.url(explicit: "/images/warteg-sehat.jpg", title: "Warteg Sehat UMN")
+
+        XCTAssertEqual(fromNil.scheme, "https")
+        XCTAssertEqual(fromEmpty.scheme, "https")
+        XCTAssertEqual(fromRelative.scheme, "https")
+        XCTAssertNotEqual(fromNil, fromEmpty)
+    }
+
+    func testGalleryURLsPrefersRestaurantMenuItemsAndPadsToThree() {
+        let restaurantId = UUID()
+        let restaurant = Restaurant(
+            id: restaurantId,
+            ownerId: nil,
+            name: "Green Spoon Salad Bar",
+            description: "Fresh salads and fruit drinks",
+            address: "UMN",
+            latitude: nil,
+            longitude: nil,
+            imageUrl: nil,
+            isOpen: true,
+            createdAt: Date(),
+            updatedAt: Date()
+        )
+        let item = MenuItem(
+            id: UUID(),
+            restaurantId: restaurantId,
+            name: "Grilled Chicken Caesar Salad",
+            description: "Romaine and grilled chicken",
+            price: 30000,
+            imageUrl: nil,
+            isAvailable: true,
+            createdAt: Date(),
+            updatedAt: Date()
+        )
+
+        let gallery = StockFoodImages.galleryURLs(for: restaurant, menuItems: [item], count: 3)
+        XCTAssertEqual(gallery.count, 3)
+        XCTAssertEqual(gallery.first, item.resolvedImageURL)
+        XCTAssertEqual(Set(gallery).count, 3)
+    }
+}

@@ -80,8 +80,12 @@ private struct OrderRowCard: View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack(alignment: .bottomLeading) {
-                    RemoteFoodImage(url: nil, cornerRadius: 12)
-                        .frame(width: 88, height: 72)
+                    RemoteFoodImage(
+                        url: order.resolvedImageURL,
+                        fallbackTitle: order.restaurantName ?? "",
+                        cornerRadius: 12
+                    )
+                    .frame(width: 88, height: 72)
 
                     if order.status == .delivered {
                         ratingBadge
@@ -114,10 +118,12 @@ private struct OrderRowCard: View {
                             .foregroundStyle(isComplete ? Brand.greenBright : Brand.inkMuted)
                     }
 
-                    Text("Nasi Ayam dan tahu")
-                        .font(.brandMeta)
-                        .foregroundStyle(Brand.inkMuted)
-                        .lineLimit(1)
+                    if let itemSummary = order.itemNamesSummary {
+                        Text(itemSummary)
+                            .font(.brandMeta)
+                            .foregroundStyle(Brand.inkMuted)
+                            .lineLimit(1)
+                    }
                 }
 
                 Spacer(minLength: 4)

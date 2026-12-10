@@ -33,6 +33,10 @@ struct Restaurant: Codable, Identifiable, Hashable, Sendable {
     let createdAt: Date
     let updatedAt: Date
 
+    var resolvedImageURL: URL {
+        StockFoodImages.url(explicit: imageUrl, title: name, subtitle: description)
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case ownerId = "owner_id"
@@ -59,6 +63,10 @@ struct MenuItem: Codable, Identifiable, Hashable, Sendable {
     let isAvailable: Bool
     let createdAt: Date
     let updatedAt: Date
+
+    var resolvedImageURL: URL {
+        StockFoodImages.url(explicit: imageUrl, title: name, subtitle: description)
+    }
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -113,6 +121,26 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
     /// Number of line items, used by the order-history summary line.
     var itemCount: Int { orderItems?.count ?? 0 }
 
+    /// Joined summary of item names when embedded by `/api/orders`.
+    var itemNamesSummary: String? {
+        let names = (orderItems ?? []).compactMap { ref -> String? in
+            guard let name = ref.itemName?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !name.isEmpty
+            else { return nil }
+            return name
+        }
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// Best-fit thumbnail URL for this order row (restaurant image or dish fallback).
+    var resolvedImageURL: URL {
+        StockFoodImages.url(
+            explicit: restaurants?.imageUrl,
+            title: restaurantName ?? itemNamesSummary ?? "",
+            subtitle: itemNamesSummary ?? ""
+        )
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case customerId = "customer_id"
@@ -136,12 +164,25 @@ struct Order: Codable, Identifiable, Hashable, Sendable {
 /// Minimal restaurant projection embedded in an order payload.
 struct OrderRestaurantRef: Codable, Hashable, Sendable {
     let name: String
+    let imageUrl: String?
+
+    enum CodingKeys: String, CodingKey {
+        case name
+        case imageUrl = "image_url"
+    }
 }
 
-/// Minimal order-item projection used to count lines.
+/// Minimal order-item projection used to count and summarize lines.
 struct OrderItemRef: Codable, Hashable, Sendable {
     let id: UUID
     let quantity: Int
+    let itemName: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case quantity
+        case itemName = "item_name"
+    }
 }
 
 /// The assigned driver's live location, returned by

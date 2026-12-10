@@ -13,6 +13,10 @@ final class RestaurantService {
         try await APIClient.shared.menuItems(restaurantId: restaurantId)
     }
 
+    func fetchAllMenuItems() async throws -> [MenuItem] {
+        try await APIClient.shared.menuItems()
+    }
+
     func fetchRestaurant(id: UUID) async throws -> Restaurant {
         try await APIClient.shared.restaurant(id: id)
     }

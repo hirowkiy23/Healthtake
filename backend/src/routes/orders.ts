@@ -31,7 +31,7 @@ router.get('/', requireAuth, async (req, res, next) => {
     const { supabase, user } = req as AuthRequest;
     const { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select('*, restaurants(name, image_url), order_items(id, quantity, item_name)')
       .setHeader('Authorization', `Bearer ${user?.accessToken}`);
     if (error) {
       res.status(400).json({ error: { code: 'ORDERS_QUERY_FAILED', message: error.message } });
@@ -52,7 +52,7 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     const { supabase, user } = req as AuthRequest;
     const { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select('*, restaurants(name, image_url), order_items(id, quantity, item_name)')
       .eq('id', req.params.id)
       .setHeader('Authorization', `Bearer ${user?.accessToken}`)
       .single();

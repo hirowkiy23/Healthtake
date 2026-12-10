@@ -137,9 +137,15 @@ final class APIClient {
         return try await perform(request, as: Restaurant.self)
     }
 
-    /// GET /api/menu?restaurant_id=...
-    func menuItems(restaurantId: UUID) async throws -> [MenuItem] {
-        let request = try await makeRequest(path: "/api/menu?restaurant_id=\(restaurantId.uuidString)")
+    /// GET /api/menu (optionally filtered by `restaurant_id`).
+    func menuItems(restaurantId: UUID? = nil) async throws -> [MenuItem] {
+        let path: String
+        if let restaurantId {
+            path = "/api/menu?restaurant_id=\(restaurantId.uuidString)"
+        } else {
+            path = "/api/menu"
+        }
+        let request = try await makeRequest(path: path)
         return try await perform(request, as: [MenuItem].self)
     }
 

@@ -100,7 +100,8 @@ private struct CartRow: View {
     var body: some View {
         HStack(spacing: 12) {
             RemoteFoodImage(
-                url: item.menuItem.imageUrl.flatMap(URL.init(string:)),
+                url: item.menuItem.resolvedImageURL,
+                fallbackTitle: item.menuItem.name,
                 cornerRadius: 10
             )
             .frame(width: 60, height: 60)
