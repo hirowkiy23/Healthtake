@@ -214,3 +214,66 @@ final class StockFoodImagesTests: XCTestCase {
         XCTAssertEqual(Set(gallery).count, 3)
     }
 }
+
+@MainActor
+final class MealBuilderTests: XCTestCase {
+    func testInitialStateStartsWithRedRicePlated() {
+        let vm = MealBuilderViewModel()
+        XCTAssertEqual(vm.activeSlot, .base)
+        XCTAssertEqual(vm.selectedOptions.map(\.id), ["base-nasi-merah"])
+        XCTAssertEqual(vm.quantity, 1)
+        XCTAssertTrue(vm.canContinue)
+    }
+
+    func testBaseReplacesPreviousBaseWhileProteinAllowsUpToTwo() {
+        let vm = MealBuilderViewModel()
+        let brownRice = MealBuilderCatalog.options.first { $0.id == "base-nasi-cokelat" }!
+        let ayamSuwir = MealBuilderCatalog.options.first { $0.id == "prot-ayam-suwir" }!
+        let ayamBakar = MealBuilderCatalog.options.first { $0.id == "prot-ayam-bakar" }!
+        let kembung = MealBuilderCatalog.options.first { $0.id == "prot-kembung" }!
+
+        vm.toggle(brownRice)
+        XCTAssertEqual(vm.selectedOptions(in: .base).map(\.id), ["base-nasi-cokelat"])
+
+        vm.toggle(ayamSuwir)
+        vm.toggle(ayamBakar)
+        XCTAssertEqual(vm.selectedOptions(in: .protein).map(\.id), ["prot-ayam-suwir", "prot-ayam-bakar"])
+
+        // Adding a 3rd protein replaces the oldest protein selection (cap = 2)
+        vm.toggle(kembung)
+        XCTAssertEqual(vm.selectedOptions(in: .protein).map(\.id), ["prot-ayam-bakar", "prot-kembung"])
+    }
+
+    func testMacroTotalsAndPriceMatchSelectedIngredients() {
+        let vm = MealBuilderViewModel(initialSelectedIds: [
+            "base-nasi-merah",
+            "prot-ayam-suwir",
+            "veg-buncis",
+            "veg-capcay",
+            "side-tempe-panggang",
+        ])
+
+        XCTAssertEqual(vm.totalNutrition.calories, 545)
+        XCTAssertEqual(vm.totalNutrition.proteinGrams, 46.5, accuracy: 0.01)
+        XCTAssertEqual(vm.unitPrice, 32500)
+        XCTAssertEqual(
+            vm.totalNutrition.proteinPercent + vm.totalNutrition.carbsPercent + vm.totalNutrition.fatPercent,
+            100
+        )
+
+        vm.incrementQuantity()
+        XCTAssertEqual(vm.quantity, 2)
+        XCTAssertEqual(vm.totalPrice, 65000)
+    }
+
+    func testMakeCartMenuItemBuildsItemizedCustomBowl() {
+        let vm = MealBuilderViewModel(initialSelectedIds: ["base-nasi-merah", "prot-ayam-bakar"])
+        let restaurantId = UUID()
+        let item = vm.makeCartMenuItem(restaurantId: restaurantId)
+
+        XCTAssertEqual(item.restaurantId, restaurantId)
+        XCTAssertEqual(item.price, 20000)
+        XCTAssertTrue(item.description.contains("Nasi Merah Pulen"))
+        XCTAssertTrue(item.description.contains("Dada Ayam Bakar Madu Limau"))
+    }
+}

@@ -88,44 +88,74 @@ struct HomeView: View {
     // MARK: - Banner
 
     private var promoBanner: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Brand.greenDeep, Brand.green],
-                        startPoint: .leading,
-                        endPoint: .trailing
+        NavigationLink {
+            BuildOwnMealView(restaurants: viewModel.restaurants)
+        } label: {
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Brand.greenDeep, Brand.green],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
                     )
-                )
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Diskon 30%")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(.white.opacity(0.18), in: Capsule())
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Custom Plate")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.white.opacity(0.18), in: Capsule())
 
-                Text("Makan sehat\ntiap hari")
-                    .font(.system(size: 19, weight: .bold))
-                    .foregroundStyle(.white)
-                    .lineSpacing(1)
+                    Text("Build Your Own\nHealthy Meal")
+                        .font(.system(size: 19, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
+                        .lineSpacing(1)
 
-                Text("Pesan sekarang")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.9))
+                    HStack(spacing: 4) {
+                        Text("Start building")
+                            .font(.system(size: 12, weight: .semibold))
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundStyle(.white.opacity(0.95))
+                    .padding(.top, 2)
+                }
+                .padding(.leading, 20)
+                .padding(.vertical, 18)
+
+                Image("plate-main")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 112, height: 112)
+                    .overlay {
+                        Image("base-nasi-merah")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 44, height: 44)
+                        Image("prot-ayam-bakar")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 42, height: 42)
+                            .offset(x: 24)
+                        Image("veg-buncis")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 38, height: 38)
+                            .offset(x: -24)
+                    }
+                    .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 16)
             }
-            .padding(.leading, 20)
-            .padding(.vertical, 18)
-
-            Image(systemName: "leaf.circle.fill")
-                .font(.system(size: 88))
-                .foregroundStyle(.white.opacity(0.14))
-                .offset(x: 230, y: 12)
+            .frame(height: 148)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.horizontal, Brand.screenPadding)
         }
-        .frame(height: 148)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .padding(.horizontal, Brand.screenPadding)
+        .buttonStyle(PressableStyle())
     }
 
     // MARK: - Categories
