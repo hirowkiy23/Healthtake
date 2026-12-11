@@ -182,4 +182,14 @@ final class APIClient {
         let request = try await makeRequest(path: "/api/drivers/requests/\(requestId.uuidString)/reject", method: "POST")
         return try await perform(request, as: DeliveryRequest.self)
     }
+
+    /// POST /api/orders/:id/simulate-next — MVP helper that advances the order
+    /// by one lifecycle step via REST so all apps update concurrently.
+    func simulateNextOrderStep(orderId: UUID) async throws -> DeliveryOrder {
+        let request = try await makeRequest(
+            path: "/api/orders/\(orderId.uuidString)/simulate-next",
+            method: "POST"
+        )
+        return try await perform(request, as: DeliveryOrder.self)
+    }
 }

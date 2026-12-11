@@ -111,7 +111,7 @@ router.get('/me/orders', requireAuth, requireRole('restaurant_owner', 'admin'), 
     const { data, error } = await serviceRole
       .from('orders')
       .select(
-        'id, customer_id, restaurant_id, status, subtotal, delivery_fee, total_amount, delivery_address, created_at, updated_at, order_items(id, menu_item_id, item_name, unit_price, quantity, subtotal), profiles!orders_customer_id_fkey(full_name, phone)',
+        'id, customer_id, restaurant_id, driver_id, status, subtotal, delivery_fee, total_amount, delivery_address, created_at, updated_at, order_items(id, menu_item_id, item_name, unit_price, quantity, subtotal), profiles!orders_customer_id_fkey(full_name, phone)',
       )
       .in('restaurant_id', ids)
       .order('created_at', { ascending: false });

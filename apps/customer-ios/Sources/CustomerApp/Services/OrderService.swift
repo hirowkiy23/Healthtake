@@ -14,6 +14,10 @@ final class OrderService {
         try await APIClient.shared.order(id: id)
     }
 
+    func simulateNextStep(orderId: UUID) async throws -> Order {
+        try await APIClient.shared.simulateNextOrderStep(orderId: orderId)
+    }
+
     func placeOrder(
         restaurantId: UUID,
         items: [CartItem],
@@ -24,7 +28,7 @@ final class OrderService {
     ) async throws -> UUID {
         try await APIClient.shared.placeOrder(
             restaurantId: restaurantId,
-            items: items.map { ($0.menuItem.id, $0.quantity) },
+            items: items.map(APIClient.OrderItemPayload.init(cartItem:)),
             deliveryAddress: deliveryAddress,
             deliveryLatitude: deliveryLatitude,
             deliveryLongitude: deliveryLongitude,

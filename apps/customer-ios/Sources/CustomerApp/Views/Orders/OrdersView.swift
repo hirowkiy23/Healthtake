@@ -21,6 +21,9 @@ struct OrderTrackingView: View {
                         driverTrackingSection(order)
                     }
                     timeline(order.status)
+                    if let next = order.status.nextSimulatedStatus {
+                        simulateNextStepButton(orderId: order.id, nextStatus: next)
+                    }
                     if order.status == .delivered {
                         reviewButton(order)
                     }
@@ -49,6 +52,31 @@ struct OrderTrackingView: View {
                 ReviewView(orderId: order.id, hasDriver: order.driverId != nil)
             }
         }
+    }
+
+    @ViewBuilder
+    private func simulateNextStepButton(orderId: UUID, nextStatus: OrderStatus) -> some View {
+        Button {
+            Task { await viewModel.simulateNextStep(orderId: orderId) }
+        } label: {
+            HStack(spacing: 8) {
+                if viewModel.isSimulating {
+                    ProgressView()
+                        .tint(.white)
+                } else {
+                    Image(systemName: "forward.fill")
+                }
+                Text(viewModel.isSimulating ? "Updating…" : "Simulate Next Step · \(nextStatus.displayName)")
+                    .font(.system(size: 14, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .foregroundStyle(.white)
+            .background(Brand.greenDeep, in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(viewModel.isSimulating)
     }
 
     @ViewBuilder

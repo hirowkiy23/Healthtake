@@ -47,21 +47,21 @@ struct MainTabView: View {
     ) -> some View {
         NavigationStack {
             content()
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if AppTab.shouldShowCartAccessory(selection: tab, cartCount: cart.count) {
-                CartAccessoryBar(
-                    itemCount: cart.count,
-                    formattedTotal: cart.estimatedTotal.idrFormatted
-                ) {
-                    selection = .cart
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if AppTab.shouldShowCartAccessory(selection: tab, cartCount: cart.count) {
+                        CartAccessoryBar(
+                            itemCount: cart.count,
+                            formattedTotal: cart.estimatedTotal.idrFormatted
+                        ) {
+                            selection = .cart
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
+                .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
         }
-        .animation(.spring(response: 0.34, dampingFraction: 0.85), value: cart.count)
         .tabItem {
             Label(tab.title, systemImage: tab.icon)
         }

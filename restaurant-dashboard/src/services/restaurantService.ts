@@ -97,6 +97,12 @@ export async function updateOrderStatus(orderId: string, status: string): Promis
   });
 }
 
+export async function simulateNextOrderStep(orderId: string): Promise<Order> {
+  return api.request<Order>(`/api/orders/${orderId}/simulate-next`, {
+    method: 'POST',
+  });
+}
+
 // ---- Images (Supabase Storage) ----
 
 const FOOD_BUCKET = 'food-images';

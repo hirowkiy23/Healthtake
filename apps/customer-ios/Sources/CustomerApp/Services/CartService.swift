@@ -34,9 +34,10 @@ final class CartService: ObservableObject {
         case requiresConfirmation
     }
 
-    /// Adds a menu item. If the cart already contains items from a different
-    /// restaurant, `.requiresConfirmation` is returned and nothing changes.
-    func add(_ menuItem: MenuItem, quantity: Int = 1) -> AddResult {
+    /// Adds a menu item (or custom bowl when `customOptionIds` is supplied).
+    /// If the cart already contains items from a different restaurant,
+    /// `.requiresConfirmation` is returned and nothing changes.
+    func add(_ menuItem: MenuItem, quantity: Int = 1, customOptionIds: [String]? = nil) -> AddResult {
         guard quantity > 0 else { return .added }
 
         if let existing = items.first,
@@ -44,16 +45,26 @@ final class CartService: ObservableObject {
             return .requiresConfirmation
         }
 
-        if let index = items.firstIndex(where: { $0.menuItem.id == menuItem.id }) {
+        let normalizedOptions = customOptionIds?.isEmpty == false ? customOptionIds : nil
+        let existingIndex: Int?
+        if let normalizedOptions {
+            let targetKey = normalizedOptions.sorted()
+            existingIndex = items.firstIndex { $0.customOptionIds?.sorted() == targetKey }
+        } else {
+            existingIndex = items.firstIndex { $0.customOptionIds == nil && $0.menuItem.id == menuItem.id }
+        }
+
+        if let index = existingIndex {
             items[index].quantity += quantity
         } else {
-            items.append(CartItem(menuItem: menuItem, quantity: quantity))
+            items.append(CartItem(menuItem: menuItem, quantity: quantity, customOptionIds: normalizedOptions))
         }
         return .added
     }
 
-    func replaceCart(with menuItem: MenuItem, quantity: Int = 1) {
-        items = [CartItem(menuItem: menuItem, quantity: max(quantity, 1))]
+    func replaceCart(with menuItem: MenuItem, quantity: Int = 1, customOptionIds: [String]? = nil) {
+        let normalizedOptions = customOptionIds?.isEmpty == false ? customOptionIds : nil
+        items = [CartItem(menuItem: menuItem, quantity: max(quantity, 1), customOptionIds: normalizedOptions)]
     }
 
     func increment(_ id: UUID) {

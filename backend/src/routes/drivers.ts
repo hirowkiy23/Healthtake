@@ -4,6 +4,12 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/authorize.js';
 import { validateBody } from '../middleware/validate.js';
 import { AppError } from '../middleware/error.js';
+import {
+  assignDriverToOrder,
+  DISPATCHABLE_STATUSES,
+  dispatchDriverForOrder,
+  WorkflowError,
+} from '../services/orderWorkflow.js';
 import { z } from 'zod';
 
 const router = Router();
@@ -183,7 +189,7 @@ router.get('/deliveries/available', requireAuth, requireRole('driver'), async (r
       .select(
         'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
       )
-      .eq('status', 'ready_for_pickup')
+      .in('status', [...DISPATCHABLE_STATUSES])
       .is('driver_id', null)
       .order('created_at');
 
@@ -215,7 +221,18 @@ router.get('/deliveries/active', requireAuth, requireRole('driver'), async (req,
         'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
       )
       .eq('driver_id', driverProfile.id)
-      .in('status', ['ready_for_pickup', 'driver_assigned', 'arrived_at_restaurant', 'picked_up', 'on_the_way', 'arrived'])
+      .in('status', [
+        'pending',
+        'accepted',
+        'preparing',
+        'ready_for_pickup',
+        'finding_driver',
+        'driver_assigned',
+        'arrived_at_restaurant',
+        'picked_up',
+        'on_the_way',
+        'arrived',
+      ])
       .order('created_at');
 
     if (error) {
@@ -248,13 +265,21 @@ router.post('/deliveries/:orderId/accept', requireAuth, requireRole('driver'), a
       throw new AppError(403, 'You must be online to accept deliveries', { code: 'DRIVER_OFFLINE' });
     }
 
+    try {
+      await assignDriverToOrder(authReq.serviceRole, req.params.orderId as string, driverProfile.id);
+    } catch (err) {
+      if (err instanceof WorkflowError) {
+        throw new AppError(err.status, err.message, { code: err.code });
+      }
+      throw err;
+    }
+
     const { data, error } = await authReq.serviceRole
       .from('orders')
-      .update({ driver_id: driverProfile.id, status: 'driver_assigned' })
+      .select(
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
+      )
       .eq('id', req.params.orderId)
-      .is('driver_id', null)
-      .in('status', ['ready_for_pickup', 'finding_driver'])
-      .select('id, status, driver_id')
       .single();
 
     if (error || !data) {
@@ -282,11 +307,13 @@ router.post('/deliveries/:orderId/pickup', requireAuth, requireRole('driver'), a
 
     const { data, error } = await authReq.serviceRole
       .from('orders')
-      .update({ status: 'picked_up' })
+      .update({ status: 'picked_up', eta_minutes: 14 })
       .eq('id', req.params.orderId)
       .eq('driver_id', driverProfile.id)
       .in('status', ['driver_assigned', 'arrived_at_restaurant', 'ready_for_pickup'])
-      .select('id, status, driver_id, updated_at')
+      .select(
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
+      )
       .single();
 
     if (error || !data) {
@@ -314,11 +341,13 @@ router.post('/deliveries/:orderId/complete', requireAuth, requireRole('driver'),
 
     const { data, error } = await authReq.serviceRole
       .from('orders')
-      .update({ status: 'delivered' })
+      .update({ status: 'delivered', eta_minutes: 0 })
       .eq('id', req.params.orderId)
       .eq('driver_id', driverProfile.id)
       .in('status', ['arrived', 'picked_up'])
-      .select('id, status, driver_id, updated_at')
+      .select(
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
+      )
       .single();
 
     if (error || !data) {
@@ -327,6 +356,12 @@ router.post('/deliveries/:orderId/complete', requireAuth, requireRole('driver'),
         details: error?.message,
       });
     }
+
+    await authReq.serviceRole
+      .from('payments')
+      .update({ status: 'paid' })
+      .eq('order_id', req.params.orderId)
+      .eq('status', 'pending');
 
     res.json(data);
   } catch (err) {
@@ -377,11 +412,12 @@ router.get('/requests', requireAuth, requireRole('driver'), async (req, res, nex
     const { data, error } = await authReq.serviceRole
       .from('delivery_requests')
       .select(
-        'id, status, created_at, expires_at, order_id, orders!delivery_requests_order_id_fkey(id, status, subtotal, delivery_fee, total_amount, delivery_address, restaurant_id, restaurants(id, name, address, latitude, longitude))',
+        'id, status, created_at, expires_at, order_id, orders!delivery_requests_order_id_fkey(id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude))',
       )
       .eq('driver_id', driverProfile.id)
       .eq('status', 'pending')
-      .order('created_at');
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false });
 
     if (error) {
       throw new AppError(400, 'Failed to load requests', { code: 'REQUESTS_QUERY_FAILED', details: error.message });
@@ -420,28 +456,29 @@ router.post('/requests/:requestId/accept', requireAuth, requireRole('driver'), a
     }
     const orderId = (claimed as { order_id: string }).order_id;
 
-    // 2. Assign the order (atomic: only if still driverless).
-    const { data: order, error: assignErr } = await authReq.serviceRole
-      .from('orders')
-      .update({ driver_id: driverProfile.id, status: 'driver_assigned' })
-      .eq('id', orderId)
-      .is('driver_id', null)
-      .in('status', ['finding_driver', 'ready_for_pickup'])
-      .select('id, status, driver_id')
-      .single();
-
-    if (assignErr || !order) {
+    // 2. Assign the order (works during kitchen prep as well as ready_for_pickup).
+    try {
+      await assignDriverToOrder(authReq.serviceRole, orderId, driverProfile.id);
+    } catch (err) {
       // Roll the claim back so another driver can be matched.
       await authReq.serviceRole.from('delivery_requests').update({ status: 'pending' }).eq('id', req.params.requestId);
-      throw new AppError(409, 'Order is no longer available', { code: 'ORDER_UNAVAILABLE', details: assignErr?.message });
+      if (err instanceof WorkflowError) {
+        throw new AppError(err.status, err.message, { code: err.code });
+      }
+      throw err;
     }
 
-    // 3. Expire any other pending requests for this order.
-    await authReq.serviceRole
-      .from('delivery_requests')
-      .update({ status: 'expired' })
-      .eq('order_id', orderId)
-      .eq('status', 'pending');
+    const { data: order, error: lookupErr } = await authReq.serviceRole
+      .from('orders')
+      .select(
+        'id, status, subtotal, delivery_fee, total_amount, delivery_address, delivery_latitude, delivery_longitude, created_at, restaurant_id, restaurants(id, name, address, latitude, longitude)',
+      )
+      .eq('id', orderId)
+      .single();
+
+    if (lookupErr || !order) {
+      throw new AppError(500, 'Failed to reload assigned order', { code: 'ORDER_LOOKUP_FAILED', details: lookupErr?.message });
+    }
 
     res.json(order);
   } catch (err) {
@@ -464,12 +501,17 @@ router.post('/requests/:requestId/reject', requireAuth, requireRole('driver'), a
       .eq('id', req.params.requestId)
       .eq('driver_id', driverProfile.id)
       .eq('status', 'pending')
-      .select('id, status')
+      .select('id, status, order_id, created_at, expires_at')
       .single();
 
     if (error || !data) {
       throw new AppError(409, 'Request not found or already handled', { code: 'REQUEST_NOT_FOUND', details: error?.message });
     }
+
+    // Immediately re-offer the order to the next available driver.
+    const orderId = (data as { order_id: string }).order_id;
+    await dispatchDriverForOrder(authReq.serviceRole, orderId).catch(() => {});
+
     res.json(data);
   } catch (err) {
     next(err);

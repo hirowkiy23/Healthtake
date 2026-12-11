@@ -157,4 +157,20 @@ enum OrderStatus: String, Codable, CaseIterable, Sendable {
     var isTerminal: Bool {
         [.delivered, .rejected, .cancelled, .deliveryFailed, .refunded].contains(self)
     }
+
+    /// Next happy-path milestone for the MVP "Simulate Next Step" control.
+    var nextSimulatedStatus: OrderStatus? {
+        switch self {
+        case .pending: return .accepted
+        case .accepted: return .preparing
+        case .preparing: return .readyForPickup
+        case .readyForPickup, .findingDriver: return .driverAssigned
+        case .driverAssigned: return .arrivedAtRestaurant
+        case .arrivedAtRestaurant: return .pickedUp
+        case .pickedUp: return .onTheWay
+        case .onTheWay: return .arrived
+        case .arrived: return .delivered
+        default: return nil
+        }
+    }
 }

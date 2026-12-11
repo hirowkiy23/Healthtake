@@ -3,11 +3,17 @@ import MapKit
 
 struct ActiveDeliveryView: View {
     let order: DeliveryOrder
+    @State private var currentOrder: DeliveryOrder
     @StateObject private var delivery = DeliveryViewModel()
     @State private var region = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: -6.2564, longitude: 106.6184),
         span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
     )
+
+    init(order: DeliveryOrder) {
+        self.order = order
+        self._currentOrder = State(initialValue: order)
+    }
 
     var body: some View {
         ScrollView {
@@ -16,6 +22,7 @@ struct ActiveDeliveryView: View {
                 progressStages
                 mapSection
                 actionButton
+                simulateButton
 
                 if let error = delivery.errorMessage {
                     ErrorBanner(message: error)
@@ -29,6 +36,14 @@ struct ActiveDeliveryView: View {
             centerMap()
             await LocationManager.shared.requestPermission()
             LocationManager.shared.start()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { break }
+                if let active = try? await APIClient.shared.activeDeliveries(),
+                   let updated = active.first(where: { $0.id == currentOrder.id }) {
+                    currentOrder = updated
+                }
+            }
         }
         .onDisappear { LocationManager.shared.stop() }
         .onChange(of: delivery.didCompleteDelivery) { completed in
@@ -43,17 +58,17 @@ struct ActiveDeliveryView: View {
 
     private var orderHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(order.restaurants?.name ?? "Restaurant")
+            Text(currentOrder.restaurants?.name ?? "Restaurant")
                 .font(.title3.bold())
-            if let address = order.restaurants?.address {
+            if let address = currentOrder.restaurants?.address {
                 Label(address, systemImage: "mappin.and.ellipse")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            Label(order.deliveryAddress, systemImage: "house")
+            Label(currentOrder.deliveryAddress, systemImage: "house")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            StatusPill(text: order.status.displayName, color: .blue)
+            StatusPill(text: currentOrder.status.displayName, color: .blue)
         }
         .padding(14)
         .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -105,7 +120,7 @@ struct ActiveDeliveryView: View {
     private func isReached(_ step: OrderStatus) -> Bool {
         // A step is reached if the current status is at or beyond it in the flow.
         let flow: [OrderStatus] = [.driverAssigned, .arrivedAtRestaurant, .pickedUp, .onTheWay, .arrived, .delivered]
-        guard let cur = flow.firstIndex(of: order.status), let idx = flow.firstIndex(of: step) else {
+        guard let cur = flow.firstIndex(of: currentOrder.status), let idx = flow.firstIndex(of: step) else {
             return false
         }
         return idx <= cur
@@ -124,20 +139,60 @@ struct ActiveDeliveryView: View {
     @ViewBuilder
     private var actionButton: some View {
         Group {
-            switch order.status {
+            switch currentOrder.status {
+            case .pending, .accepted, .preparing:
+                Text("Waiting for restaurant to finish preparing…")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 8)
             case .driverAssigned:
-                action("Arrive at Restaurant") { _ = await delivery.arriveAtRestaurant(order.id) }
+                action("Arrive at Restaurant") {
+                    if let updated = await delivery.arriveAtRestaurant(currentOrder.id) { currentOrder = updated }
+                }
             case .arrivedAtRestaurant, .readyForPickup:
-                action("Confirm Order Pickup") { _ = await delivery.confirmPickup(order.id) }
+                action("Confirm Order Pickup") {
+                    if let updated = await delivery.confirmPickup(currentOrder.id) { currentOrder = updated }
+                }
             case .pickedUp:
-                action("Start Delivery") { _ = await delivery.startDelivery(order.id) }
+                action("Start Delivery") {
+                    if let updated = await delivery.startDelivery(currentOrder.id) { currentOrder = updated }
+                }
             case .onTheWay:
-                action("Arrived at Customer") { _ = await delivery.arriveAtCustomer(order.id) }
+                action("Arrived at Customer") {
+                    if let updated = await delivery.arriveAtCustomer(currentOrder.id) { currentOrder = updated }
+                }
             case .arrived:
-                action("Confirm Delivery") { await delivery.complete(order.id) }
+                action("Confirm Delivery") {
+                    if let updated = await delivery.complete(currentOrder.id) { currentOrder = updated }
+                }
             default:
                 EmptyView()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var simulateButton: some View {
+        if let next = currentOrder.status.nextSimulatedStatus {
+            Button {
+                Task {
+                    if let updated = await delivery.simulateNextStep(currentOrder.id) {
+                        currentOrder = updated
+                    }
+                }
+            } label: {
+                Label(
+                    delivery.isWorking ? "Updating…" : "Simulate Next Step · \(next.displayName)",
+                    systemImage: "forward.fill"
+                )
+                .font(.subheadline.bold())
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+            }
+            .buttonStyle(.bordered)
+            .tint(Color(red: 0.18, green: 0.49, blue: 0.20))
+            .disabled(delivery.isWorking)
         }
     }
 

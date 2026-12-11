@@ -69,6 +69,7 @@ export interface Order {
   id: string;
   customer_id: string;
   restaurant_id: string;
+  driver_id?: string | null;
   status: OrderStatus;
   subtotal: number;
   delivery_fee: number;

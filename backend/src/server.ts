@@ -82,7 +82,7 @@ app.use(errorHandler);
 
 // Automatic driver matching — periodically broadcast ready orders to the
 // nearest available driver and expire/retry stale requests.
-const MATCH_INTERVAL_MS = 15_000;
+const MATCH_INTERVAL_MS = 5_000;
 setInterval(() => {
   void matchPendingOrders().catch((err) => {
     console.warn('[matching]', err instanceof Error ? err.message : err);

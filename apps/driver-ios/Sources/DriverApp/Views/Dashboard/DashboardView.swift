@@ -7,6 +7,9 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if let banner = viewModel.jobNotification {
+                    jobNotificationBanner(banner)
+                }
                 welcome
                 availabilityToggle
                 activeDeliverySection
@@ -16,7 +19,58 @@ struct DashboardView: View {
         }
         .navigationTitle("Dashboard")
         .refreshable { await viewModel.load() }
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { break }
+                await viewModel.poll()
+            }
+        }
+    }
+
+    private func jobNotificationBanner(_ request: DeliveryRequest) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("New Job Notification", systemImage: "bell.badge.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                Spacer()
+                Button {
+                    viewModel.dismissJobNotification()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+            }
+            Text(request.orders?.restaurants?.name ?? "New Delivery Order")
+                .font(.headline)
+                .foregroundStyle(.white)
+            if let address = request.orders?.deliveryAddress {
+                Text("Deliver to: \(address)")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.9))
+            }
+            HStack(spacing: 10) {
+                Button("Decline") {
+                    Task { await viewModel.reject(request) }
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
+
+                Button("Accept Job") {
+                    Task { _ = await viewModel.accept(request) }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(Color(red: 0.14, green: 0.42, blue: 0.16))
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(red: 0.14, green: 0.42, blue: 0.16), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
     }
 
     private var welcome: some View {
@@ -73,6 +127,22 @@ struct DashboardView: View {
                         .background(Color(red: 0.96, green: 0.96, blue: 0.94), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
+
+                    if let next = active.status.nextSimulatedStatus {
+                        Button {
+                            Task {
+                                _ = await delivery.simulateNextStep(active.id)
+                                await viewModel.poll()
+                            }
+                        } label: {
+                            Label(
+                                delivery.isWorking ? "Updating…" : "Simulate Next Step · \(next.displayName)",
+                                systemImage: "forward.fill"
+                            )
+                        }
+                        .buttonStyle(PrimaryButtonStyle(enabled: !delivery.isWorking))
+                        .disabled(delivery.isWorking)
+                    }
                 }
             } else {
                 EmptyStateView(

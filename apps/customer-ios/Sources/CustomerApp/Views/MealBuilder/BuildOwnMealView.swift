@@ -320,7 +320,11 @@ struct BuildOwnMealSummaryView: View {
         ) {
             Button("Clear cart & add", role: .destructive) {
                 if let item = pendingConflictItem {
-                    cart.replaceCart(with: item, quantity: viewModel.quantity)
+                    cart.replaceCart(
+                        with: item,
+                        quantity: viewModel.quantity,
+                        customOptionIds: viewModel.selectedOptions.map(\.id)
+                    )
                     pendingConflictItem = nil
                     showAddedFeedback()
                 }
@@ -447,7 +451,8 @@ struct BuildOwnMealSummaryView: View {
 
     private func addBowlToCart() {
         let item = viewModel.makeCartMenuItem(restaurantId: targetRestaurantId)
-        switch cart.add(item, quantity: viewModel.quantity) {
+        let optionIds = viewModel.selectedOptions.map(\.id)
+        switch cart.add(item, quantity: viewModel.quantity, customOptionIds: optionIds) {
         case .added:
             showAddedFeedback()
         case .requiresConfirmation:

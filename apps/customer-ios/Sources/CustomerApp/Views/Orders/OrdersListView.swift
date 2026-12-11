@@ -47,7 +47,14 @@ struct OrdersListView: View {
         }
         .background(Brand.surface)
         .refreshable { await viewModel.loadOrders() }
-        .task { await viewModel.loadOrders() }
+        .task {
+            await viewModel.loadOrders()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled else { break }
+                await viewModel.loadOrders()
+            }
+        }
     }
 
     private var skeletonList: some View {

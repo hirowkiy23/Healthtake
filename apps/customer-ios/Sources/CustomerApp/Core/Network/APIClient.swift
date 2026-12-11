@@ -162,6 +162,17 @@ final class APIClient {
         return try await perform(request, as: Order.self)
     }
 
+    /// POST /api/orders/:id/simulate-next — MVP helper that advances the order
+    /// by one lifecycle step on the backend so all apps update concurrently.
+    func simulateNextOrderStep(orderId: UUID) async throws -> Order {
+        let request = try await makeRequest(
+            path: "/api/orders/\(orderId.uuidString)/simulate-next",
+            method: "POST",
+            authenticated: true
+        )
+        return try await perform(request, as: Order.self)
+    }
+
     /// GET /api/orders/:id/driver-location — the assigned driver's live
     /// location, or nil when no driver is assigned yet.
     func driverLocation(orderId: UUID) async throws -> DriverLocation? {
@@ -202,12 +213,36 @@ final class APIClient {
         return try await perform(request, as: Review.self)
     }
 
+    /// Line-item payload for `POST /api/orders`. Regular dishes send
+    /// `menu_item_id`; Build Your Own Meal bowls send `custom_option_ids`.
+    struct OrderItemPayload: Encodable, Sendable {
+        let menuItemId: UUID?
+        let customOptionIds: [String]?
+        let quantity: Int
+
+        init(cartItem: CartItem) {
+            if let optionIds = cartItem.customOptionIds, !optionIds.isEmpty {
+                self.menuItemId = nil
+                self.customOptionIds = optionIds
+            } else {
+                self.menuItemId = cartItem.menuItem.id
+                self.customOptionIds = nil
+            }
+            self.quantity = cartItem.quantity
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case menuItemId = "menu_item_id"
+            case customOptionIds = "custom_option_ids"
+            case quantity
+        }
+    }
+
     /// POST /api/orders — trusted order creation. Sends only IDs + quantities +
-    /// address; the backend computes authoritative pricing inside a database
-    /// transaction and returns `{ order_id }`.
+    /// address; the backend computes authoritative pricing and returns `{ order_id }`.
     func placeOrder(
         restaurantId: UUID,
-        items: [(menuItemId: UUID, quantity: Int)],
+        items: [OrderItemPayload],
         deliveryAddress: String,
         deliveryLatitude: Double?,
         deliveryLongitude: Double?,
@@ -216,21 +251,11 @@ final class APIClient {
     ) async throws -> UUID {
         struct Payload: Encodable {
             let restaurantId: UUID
-            let items: [Item]
+            let items: [OrderItemPayload]
             let deliveryAddress: String
             let deliveryLatitude: Double?
             let deliveryLongitude: Double?
             let paymentMethod: String
-
-            struct Item: Encodable {
-                let menuItemId: UUID
-                let quantity: Int
-
-                enum CodingKeys: String, CodingKey {
-                    case menuItemId = "menu_item_id"
-                    case quantity
-                }
-            }
 
             enum CodingKeys: String, CodingKey {
                 case restaurantId = "restaurant_id"
@@ -244,7 +269,7 @@ final class APIClient {
 
         let payload = Payload(
             restaurantId: restaurantId,
-            items: items.map { .init(menuItemId: $0.menuItemId, quantity: $0.quantity) },
+            items: items,
             deliveryAddress: deliveryAddress,
             deliveryLatitude: deliveryLatitude,
             deliveryLongitude: deliveryLongitude,

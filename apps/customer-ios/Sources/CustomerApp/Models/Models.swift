@@ -86,6 +86,15 @@ struct CartItem: Identifiable, Equatable, Sendable {
     var id: UUID { menuItem.id }
     let menuItem: MenuItem
     var quantity: Int
+    /// Non-nil for "Build Your Own Meal" bowls; sent as `custom_option_ids` to
+    /// `POST /api/orders` so the backend prices ingredients authoritatively.
+    let customOptionIds: [String]?
+
+    init(menuItem: MenuItem, quantity: Int, customOptionIds: [String]? = nil) {
+        self.menuItem = menuItem
+        self.quantity = quantity
+        self.customOptionIds = customOptionIds
+    }
 
     var subtotal: Decimal {
         menuItem.price * Decimal(quantity)
@@ -279,6 +288,22 @@ enum OrderStatus: String, Codable, CaseIterable, Sendable {
 
     var isTerminal: Bool {
         [.delivered, .rejected, .cancelled, .deliveryFailed, .refunded].contains(self)
+    }
+
+    /// Next happy-path milestone for the MVP "Simulate Next Step" control.
+    var nextSimulatedStatus: OrderStatus? {
+        switch self {
+        case .pending: return .accepted
+        case .accepted: return .preparing
+        case .preparing: return .readyForPickup
+        case .readyForPickup, .findingDriver: return .driverAssigned
+        case .driverAssigned: return .arrivedAtRestaurant
+        case .arrivedAtRestaurant: return .pickedUp
+        case .pickedUp: return .onTheWay
+        case .onTheWay: return .arrived
+        case .arrived: return .delivered
+        default: return nil
+        }
     }
 
     /// The ordered progression for the tracking timeline.
