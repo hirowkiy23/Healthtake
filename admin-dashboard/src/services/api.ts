@@ -13,9 +13,9 @@ export class ApiError extends Error {
   }
 }
 
-/** Thrown when the caller is not authenticated or lacks the owner role. */
+/** Thrown when the caller is not authenticated or lacks the admin role. */
 export class AuthError extends Error {
-  constructor(message = 'You are not authorized to access the restaurant dashboard.') {
+  constructor(message = 'You are not authorized to access the admin dashboard.') {
     super(message);
     this.name = 'AuthError';
   }

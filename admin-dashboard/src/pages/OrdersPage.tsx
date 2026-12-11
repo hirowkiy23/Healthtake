@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminOrder, AdminOrderDetail, DriverProfile } from '../types/domain';
-import { assignDriver, getOrder, listDrivers, listOrders, setOrderStatus } from '../services/adminService';
+import {
+  assignDriver,
+  getOrder,
+  listDrivers,
+  listOrders,
+  setOrderStatus,
+  simulateNextOrderStep,
+} from '../services/adminService';
 import { Card, EmptyState, ErrorBanner, Modal, SecondaryButton, StatusBadge, SuccessBanner } from '../components/common/ui';
 import { formatDateTime, formatIdr } from '../utils/format';
 
@@ -26,11 +33,14 @@ const STATUS_FILTERS = [
 ];
 
 const CANCELABLE = ['pending', 'accepted', 'preparing', 'ready_for_pickup', 'finding_driver', 'driver_assigned', 'arrived_at_restaurant'];
+const TERMINAL_STATUSES = new Set(['delivered', 'rejected', 'cancelled', 'delivery_failed', 'refunded']);
 
 export function OrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [newOrderAlerts, setNewOrderAlerts] = useState<AdminOrder[]>([]);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminOrderDetail | null>(null);
@@ -38,9 +48,39 @@ export function OrdersPage() {
   const [assignTarget, setAssignTarget] = useState<AdminOrder | null>(null);
   const [assignDriverId, setAssignDriverId] = useState('');
 
+  const seenOrderIdsRef = useRef<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+  const detailIdRef = useRef<string | null>(null);
+  detailIdRef.current = detail?.id ?? null;
+
   const load = useCallback(async () => {
     try {
-      setOrders(await listOrders(status || undefined));
+      const latest = await listOrders(status || undefined);
+      setOrders(latest);
+
+      if (initializedRef.current) {
+        const newlyPlaced = latest.filter(
+          (o) => o.status === 'pending' && !seenOrderIdsRef.current.has(o.id),
+        );
+        if (newlyPlaced.length > 0) {
+          setNewOrderAlerts((prev) => {
+            const existing = new Set(prev.map((x) => x.id));
+            return [...newlyPlaced.filter((x) => !existing.has(x.id)), ...prev];
+          });
+        }
+      } else {
+        initializedRef.current = true;
+      }
+      for (const o of latest) seenOrderIdsRef.current.add(o.id);
+
+      const pendingIds = new Set(latest.filter((o) => o.status === 'pending').map((o) => o.id));
+      setNewOrderAlerts((prev) => prev.filter((x) => pendingIds.has(x.id)));
+
+      if (detailIdRef.current) {
+        const refreshedDetail = await getOrder(detailIdRef.current).catch(() => null);
+        if (refreshedDetail) setDetail(refreshedDetail);
+      }
+
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load orders.');
@@ -52,6 +92,11 @@ export function OrdersPage() {
   useEffect(() => {
     void load();
     void listDrivers().then(setDrivers).catch(() => {});
+    const intervalId = window.setInterval(() => {
+      void load();
+      void listDrivers().then(setDrivers).catch(() => {});
+    }, 3000);
+    return () => window.clearInterval(intervalId);
   }, [load]);
 
   const showToast = (m: string) => {
@@ -70,26 +115,91 @@ export function OrdersPage() {
   };
 
   const cancelOrder = async (o: AdminOrder) => {
-    await setOrderStatus(o.id, 'cancelled');
-    showToast(`Order #${o.id.slice(0, 8)} cancelled.`);
-    void load();
+    setBusyId(o.id);
+    try {
+      await setOrderStatus(o.id, 'cancelled');
+      showToast(`Order #${o.id.slice(0, 8)} cancelled.`);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to cancel order.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const simulateNext = async (orderId: string) => {
+    setBusyId(orderId);
+    try {
+      const updated = await simulateNextOrderStep(orderId);
+      showToast(`Order #${orderId.slice(0, 8)} → ${updated.status.replace(/_/g, ' ')}.`);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Simulate next step failed.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const doAssign = async () => {
     if (!assignTarget || !assignDriverId) return;
-    await assignDriver(assignTarget.id, assignDriverId);
-    showToast(`Driver assigned to #${assignTarget.id.slice(0, 8)}.`);
-    setAssignTarget(null);
-    setAssignDriverId('');
-    void load();
+    setBusyId(assignTarget.id);
+    try {
+      await assignDriver(assignTarget.id, assignDriverId);
+      showToast(`Driver assigned to #${assignTarget.id.slice(0, 8)}.`);
+      setAssignTarget(null);
+      setAssignDriverId('');
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to assign driver.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
-        <p className="text-sm text-ink-muted">Monitor every order and intervene when needed.</p>
+        <p className="text-sm text-ink-muted">Live order monitor across customer, restaurant, and driver apps.</p>
       </div>
+
+      {newOrderAlerts.length > 0 && (
+        <div className="space-y-2">
+          {newOrderAlerts.map((alertOrder) => (
+            <div
+              key={alertOrder.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-950 shadow-sm"
+            >
+              <div>
+                <p className="text-sm font-semibold">
+                  New Order Notification · #{alertOrder.id.slice(0, 8).toUpperCase()}
+                </p>
+                <p className="text-xs text-emerald-800">
+                  {alertOrder.restaurants?.name ?? 'Restaurant'} · {alertOrder.profiles?.full_name ?? 'Customer'} ·{' '}
+                  {formatIdr(alertOrder.total_amount)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busyId === alertOrder.id}
+                  onClick={() => simulateNext(alertOrder.id)}
+                  className="rounded-lg bg-brand-solid px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-50"
+                >
+                  Simulate Next Step
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewOrderAlerts((prev) => prev.filter((x) => x.id !== alertOrder.id))}
+                  className="rounded-lg border border-emerald-300 px-2.5 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {toast && <SuccessBanner message={toast} />}
       {error && <ErrorBanner message={error} />}
@@ -137,10 +247,20 @@ export function OrdersPage() {
                     <td className="py-3 pr-3"><StatusBadge status={o.status} /></td>
                     <td className="py-3 text-right">
                       <div className="flex justify-end gap-1">
+                        {!TERMINAL_STATUSES.has(o.status) && (
+                          <button
+                            type="button"
+                            disabled={busyId === o.id}
+                            onClick={() => simulateNext(o.id)}
+                            className="rounded-md border border-emerald-600 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                          >
+                            {busyId === o.id ? '…' : 'Simulate Next'}
+                          </button>
+                        )}
                         <button type="button" onClick={() => openDetail(o.id)} className="rounded-md px-2 py-1 text-xs font-medium text-ink-muted hover:bg-canvas">View</button>
                         <button type="button" onClick={() => { setAssignTarget(o); setAssignDriverId(''); }} className="rounded-md px-2 py-1 text-xs font-medium text-brand-solid hover:bg-canvas">Assign</button>
                         {CANCELABLE.includes(o.status) && (
-                          <button type="button" onClick={() => cancelOrder(o)} className="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-canvas">Cancel</button>
+                          <button type="button" disabled={busyId === o.id} onClick={() => cancelOrder(o)} className="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-canvas disabled:opacity-50">Cancel</button>
                         )}
                       </div>
                     </td>
@@ -186,7 +306,17 @@ export function OrdersPage() {
                 ))}
               </ul>
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              {!TERMINAL_STATUSES.has(detail.status) && (
+                <button
+                  type="button"
+                  disabled={busyId === detail.id}
+                  onClick={() => simulateNext(detail.id)}
+                  className="rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-50"
+                >
+                  {busyId === detail.id ? 'Updating…' : 'Simulate Next Step'}
+                </button>
+              )}
               <SecondaryButton onClick={() => setDetail(null)}>Close</SecondaryButton>
             </div>
           </div>

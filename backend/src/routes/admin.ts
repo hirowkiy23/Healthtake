@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/authorize.js';
 import { validateBody } from '../middleware/validate.js';
 import { AppError } from '../middleware/error.js';
+import { assignDriverToOrder, etaMinutesForStatus, WorkflowError } from '../services/orderWorkflow.js';
 import { z } from 'zod';
 
 const router = Router();
@@ -246,9 +247,35 @@ router.patch('/orders/:id/assign-driver', validateBody(assignDriverSchema), asyn
     const { serviceRole } = req as AuthRequest;
     const { driver_id } = (req as unknown as { validatedBody: z.infer<typeof assignDriverSchema> }).validatedBody;
 
+    // Try standard workflow assignment first (preserves kitchen statuses and
+    // expires pending job offers); if the order already has a different driver
+    // (admin reassignment), update driver_id directly.
+    const { data: existing } = await serviceRole
+      .from('orders')
+      .select('id, status, driver_id')
+      .eq('id', req.params.id)
+      .maybeSingle();
+
+    if (!existing) {
+      throw new AppError(404, 'Order not found', { code: 'ORDER_NOT_FOUND' });
+    }
+
+    if (!existing.driver_id) {
+      try {
+        const assigned = await assignDriverToOrder(serviceRole, req.params.id as string, driver_id);
+        res.json(assigned);
+        return;
+      } catch (err) {
+        if (err instanceof WorkflowError) {
+          throw new AppError(err.status, err.message, { code: err.code });
+        }
+        throw err;
+      }
+    }
+
     const { data, error } = await serviceRole
       .from('orders')
-      .update({ driver_id, status: 'driver_assigned' })
+      .update({ driver_id })
       .eq('id', req.params.id)
       .select('id, status, driver_id, updated_at')
       .single();
@@ -294,9 +321,13 @@ router.patch('/orders/:id/status', validateBody(adminOrderStatusSchema), async (
     const { serviceRole } = req as AuthRequest;
     const { status } = (req as unknown as { validatedBody: z.infer<typeof adminOrderStatusSchema> }).validatedBody;
 
+    const update: Record<string, unknown> = { status };
+    const eta = etaMinutesForStatus(status);
+    if (eta != null) update.eta_minutes = eta;
+
     const { data, error } = await serviceRole
       .from('orders')
-      .update({ status })
+      .update(update)
       .eq('id', req.params.id)
       .select('id, status, updated_at')
       .single();

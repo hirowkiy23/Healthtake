@@ -22,6 +22,10 @@ export function DriversPage() {
 
   useEffect(() => {
     void load();
+    const intervalId = window.setInterval(() => {
+      void load();
+    }, 3000);
+    return () => window.clearInterval(intervalId);
   }, [load]);
 
   const showToast = (m: string) => {

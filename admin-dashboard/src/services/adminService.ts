@@ -69,6 +69,9 @@ export const assignDriver = (orderId: string, driverId: string) =>
 export const setOrderStatus = (orderId: string, status: string) =>
   api.request<AdminOrder>(`/api/admin/orders/${orderId}/status`, { method: 'PATCH', body: { status } });
 
+export const simulateNextOrderStep = (orderId: string) =>
+  api.request<AdminOrder>(`/api/orders/${orderId}/simulate-next`, { method: 'POST' });
+
 function buildQuery(params?: Record<string, string | undefined>): string {
   if (!params) return '';
   const parts = Object.entries(params)
